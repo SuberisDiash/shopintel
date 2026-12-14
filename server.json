@@ -1,0 +1,77 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.SuberisDiash/shopintel",
+  "title": "ShopIntel",
+  "description": "Strict BYOK Amazon & e-commerce product specs, reviews, pricing, and BSR research MCP server.",
+  "websiteUrl": "https://shopintel.dev",
+  "repository": {
+    "url": "https://github.com/SuberisDiash/shopintel",
+    "source": "github",
+    "subfolder": "packages/core"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@shopintel/mcp-server",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SHOPINTEL_MODE",
+          "description": "Strict BYOK execution mode: local (default), custom, or provider",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false,
+          "default": "local"
+        },
+        {
+          "name": "SHOPINTEL_PROVIDER",
+          "description": "Managed provider when SHOPINTEL_MODE=provider: firecrawl, brightdata, or apify",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "SHOPINTEL_API_ENDPOINT",
+          "description": "Custom HTTPS scraping endpoint URL when SHOPINTEL_MODE=custom",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "FIRECRAWL_API_KEY",
+          "description": "Optional Firecrawl API key (BYOK)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "BRIGHTDATA_API_TOKEN",
+          "description": "Optional Bright Data API token (BYOK)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "BRIGHTDATA_ZONE",
+          "description": "Optional Bright Data Web Unlocker / collection zone name",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false,
+          "default": "shopintel_unlocker"
+        },
+        {
+          "name": "APIFY_TOKEN",
+          "description": "Optional Apify API token (BYOK)",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

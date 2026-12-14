@@ -1,8 +1,11 @@
 # @shopintel/mcp-server
 
-Local-first, Strict BYOK Amazon and e-commerce product & competitor research MCP server and CLI for **Cursor**, **Claude** (Desktop & Code), and **VS Code**.
+Local-first, Strict BYOK Amazon and e-commerce product & competitor research MCP server and CLI for **Cursor**, **Claude** (Desktop & Code), **VS Code**, **Windsurf**, **Cline / Roo Code**, **Zed**, **Orca**, and **JetBrains IDEs**.
 
-Documentation: [https://shopintel.dev](https://shopintel.dev)
+- **Docs:** [https://shopintel.dev](https://shopintel.dev)
+- **VS Code Marketplace:** [`SuberisDiash.shopintel`](https://marketplace.visualstudio.com/items?itemName=SuberisDiash.shopintel)
+- **Open VSX (Cursor / Windsurf / VSCodium / Trae):** [`SuberisDiash.shopintel`](https://open-vsx.org/extension/SuberisDiash/shopintel)
+- **GitHub:** [https://github.com/SuberisDiash/shopintel](https://github.com/SuberisDiash/shopintel)
 
 ## MCP Tools
 

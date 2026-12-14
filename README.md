@@ -1,11 +1,13 @@
 # ShopIntel — Amazon & E-Commerce Research MCP Server & IDE Extension
 
-Open-source TypeScript MCP server (`@shopintel/mcp-server`), CLI (`shopintel`), and VS Code / Open VSX extension for **ShopIntel** ([shopintel.dev](https://shopintel.dev)) — bringing live Amazon & e-commerce product specs, review sentiment, pricing, and Best Sellers Rank (BSR) snapshots directly into **Cursor**, **Claude** (Desktop & Code), and **VS Code**.
+Open-source TypeScript MCP server (`@shopintel/mcp-server`), CLI (`shopintel`), and VS Code / Open VSX extension for **ShopIntel** ([shopintel.dev](https://shopintel.dev)) — bringing live Amazon & e-commerce product specs, review sentiment, pricing, and Best Sellers Rank (BSR) snapshots directly into **Cursor**, **Claude** (Desktop & Code), **VS Code**, **Windsurf**, **Cline / Roo Code**, **Zed**, **Orca**, and **JetBrains IDEs**.
 
-- **Website & Docs:** [https://shopintel.dev](https://shopintel.dev)
-- **Quick Start:** [https://shopintel.dev/quick-start](https://shopintel.dev/quick-start)
-- **Provider Comparison:** [https://shopintel.dev/providers](https://shopintel.dev/providers)
-- **FTC Disclosure & Privacy:** [https://shopintel.dev/ftc-disclosure](https://shopintel.dev/ftc-disclosure) · [https://shopintel.dev/privacy](https://shopintel.dev/privacy)
+### Install Channels
+- **npm (MCP Server & CLI):** [`@shopintel/mcp-server`](https://www.npmjs.com/package/@shopintel/mcp-server) (`npx -y @shopintel/mcp-server`)
+- **VS Code Marketplace:** [`SuberisDiash.shopintel`](https://marketplace.visualstudio.com/items?itemName=SuberisDiash.shopintel) (`code --install-extension SuberisDiash.shopintel`)
+- **Open VSX (Cursor, Windsurf, VSCodium, Trae, Kiro):** [`SuberisDiash.shopintel`](https://open-vsx.org/extension/SuberisDiash/shopintel)
+- **1-Click MCP Install:** [Install in Cursor](https://cursor.com/install-mcp?name=shopintel&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBzaG9waW50ZWwvbWNwLXNlcnZlciJdLCJlbnYiOnsiU0hPUElOVEVMX01PREUiOiJsb2NhbCJ9fQ%3D%3D) · [Install in VS Code](https://vscode.dev/redirect/mcp/install?name=shopintel&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40shopintel%2Fmcp-server%22%5D%2C%22env%22%3A%7B%22SHOPINTEL_MODE%22%3A%22local%22%7D%7D)
+- **Website & Docs:** [https://shopintel.dev](https://shopintel.dev) · [Quick Start](https://shopintel.dev/quick-start) · [Providers](https://shopintel.dev/providers) · [FTC Disclosure](https://shopintel.dev/ftc-disclosure) · [Privacy](https://shopintel.dev/privacy)
 
 ---
 
@@ -47,6 +49,20 @@ All credentials stay strictly local on your machine:
     }
   }
   ```
+- **Windsurf, Cline / Roo Code, Zed, JetBrains AI Assistant & Orca**:
+  - **Windsurf (`~/.codeium/windsurf/mcp_config.json`) & Cline / Roo Code (`cline_mcp_settings.json`)**: Use the same `mcpServers.shopintel` block as Cursor above.
+  - **Zed (`settings.json` → `context_servers`)**:
+    ```json
+    {
+      "context_servers": {
+        "shopintel": {
+          "command": { "path": "npx", "args": ["-y", "@shopintel/mcp-server"], "env": { "SHOPINTEL_MODE": "local" } }
+        }
+      }
+    }
+    ```
+  - **JetBrains AI Assistant**: *Settings → Tools → AI Assistant → Model Context Protocol (MCP)* → Add stdio server with command `npx -y @shopintel/mcp-server`.
+  - **Orca / CLI Agents**: Register stdio MCP command `npx -y @shopintel/mcp-server` (e.g., `orca bot tools add "npx -y @shopintel/mcp-server"` or `codex mcp add shopintel -- npx -y @shopintel/mcp-server`).
 
 ### 2. Choose Your Strict BYOK Mode
 

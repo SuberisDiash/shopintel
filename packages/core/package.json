@@ -1,12 +1,13 @@
 {
   "name": "@shopintel/mcp-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.SuberisDiash/shopintel",
   "description": "Local-first, Strict BYOK Amazon and e-commerce product research MCP server and CLI",
   "license": "MIT",
   "homepage": "https://shopintel.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SuberisDiash/shopintel.git",
+    "url": "git+https://github.com/SuberisDiash/shopintel.git",
     "directory": "packages/core"
   },
   "bugs": {
@@ -46,8 +47,8 @@
     }
   },
   "bin": {
-    "mcp-server": "./dist/cli.js",
-    "shopintel": "./dist/cli.js"
+    "mcp-server": "dist/cli.js",
+    "shopintel": "dist/cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
