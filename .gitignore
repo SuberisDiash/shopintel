@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-tests/
+*.vsix
+.env
+.env.*
+.DS_Store
+*.log

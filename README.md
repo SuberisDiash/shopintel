@@ -1,0 +1,113 @@
+# ShopIntel — Amazon & E-Commerce Research MCP Server & IDE Extension
+
+Open-source TypeScript MCP server (`@shopintel/mcp-server`), CLI (`shopintel`), and VS Code / Open VSX extension for **ShopIntel** ([shopintel.dev](https://shopintel.dev)) — bringing live Amazon & e-commerce product specs, review sentiment, pricing, and Best Sellers Rank (BSR) snapshots directly into **Cursor**, **Claude** (Desktop & Code), and **VS Code**.
+
+- **Website & Docs:** [https://shopintel.dev](https://shopintel.dev)
+- **Quick Start:** [https://shopintel.dev/quick-start](https://shopintel.dev/quick-start)
+- **Provider Comparison:** [https://shopintel.dev/providers](https://shopintel.dev/providers)
+- **FTC Disclosure & Privacy:** [https://shopintel.dev/ftc-disclosure](https://shopintel.dev/ftc-disclosure) · [https://shopintel.dev/privacy](https://shopintel.dev/privacy)
+
+---
+
+## Quick Start
+
+### 1. Configure Your IDE / MCP Client
+
+All credentials stay strictly local on your machine:
+
+- **Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
+  ```json
+  {
+    "mcpServers": {
+      "shopintel": {
+        "command": "npx",
+        "args": ["-y", "@shopintel/mcp-server"],
+        "env": {
+          "SHOPINTEL_MODE": "local",
+          "SHOPINTEL_PLAYWRIGHT_HEADLESS": "true"
+        }
+      }
+    }
+  }
+  ```
+- **Claude Desktop** (`claude_desktop_config.json`) & **Claude Code** (`claude mcp add shopintel -- npx -y @shopintel/mcp-server` or `.mcp.json`):
+  Uses the same `mcpServers.shopintel` entry with your chosen `SHOPINTEL_MODE` and optional provider token.
+- **VS Code** (`.vscode/mcp.json`):
+  ```json
+  {
+    "servers": {
+      "shopintel": {
+        "type": "stdio",
+        "command": "npx",
+        "args": ["-y", "@shopintel/mcp-server"],
+        "env": {
+          "SHOPINTEL_MODE": "local"
+        }
+      }
+    }
+  }
+  ```
+
+### 2. Choose Your Strict BYOK Mode
+
+ShopIntel enforces a **Strict BYOK** (Bring Your Own Key) architecture with zero popups and zero telemetry:
+
+1. **Local Playwright / `fetch` Fallback (`SHOPINTEL_MODE=local`)**: Runs locally with zero paid API keys. Ideal for single-ASIN lookups, prototyping, and offline-credential setups.
+2. **Custom Endpoint (`SHOPINTEL_MODE=custom`)**: Point `SHOPINTEL_API_ENDPOINT` to your own scraping proxy, internal API gateway, or self-hosted relay.
+3. **1-Click BYOK Provider Sign-Up (`SHOPINTEL_MODE=provider`)**: Bring your own API key from any supported provider:
+   - [Firecrawl](https://go.shopintel.dev/firecrawl) (`FIRECRAWL_API_KEY`) — LLM-ready Markdown & structured extraction
+   - [Bright Data](https://go.shopintel.dev/brightdata) (`BRIGHTDATA_API_TOKEN`, `BRIGHTDATA_ZONE`) — residential proxies, Web Unlocker & Amazon datasets
+   - [Apify](https://go.shopintel.dev/apify) (`APIFY_TOKEN`) — modular Amazon product, review, and BSR Actors
+   - [Railway (Optional Custom Endpoint Hosting)](https://go.shopintel.dev/railway) — optional cloud hosting for self-hosted `SHOPINTEL_API_ENDPOINT` relays
+
+Using these links supports this open-source project at no extra cost. See [https://shopintel.dev/ftc-disclosure](https://shopintel.dev/ftc-disclosure) and [https://shopintel.dev/providers](https://shopintel.dev/providers) for full editorial independence and affiliate transparency details.
+
+---
+
+## MCP Tools Exposed
+
+| Tool | Description |
+| :--- | :--- |
+| `get_product_specs` | Structured specs, features, brand, rating summary, and metadata for an ASIN or product URL |
+| `get_review_sentiment` | Review rating breakdown, sentiment signals, and top praise/defect themes |
+| `get_live_pricing` | Current price, list price, discount, currency, and Buy Box signals |
+| `get_bsr_snapshot` | Best Sellers Rank (BSR) category and subcategory positions |
+| `get_byok_status` | Secret-safe inspection of active BYOK mode, provider, and credential readiness |
+
+---
+
+## Repository Structure
+
+| Path | Package / Purpose |
+| :--- | :--- |
+| `packages/core` | `@shopintel/mcp-server` — TypeScript CLI (`shopintel`), MCP stdio server, Amazon parsers & Strict BYOK adapters |
+| `packages/vscode-ext` | `shopintel` — VS Code & Open VSX sidebar Webview, BYOK `SecretStorage` onboarding & `.vsix` bundle |
+| `scripts/compliance-check.mjs` | Static compliance gate (zero Amazon Associates links, zero telemetry/phone-home, zero popups, strict disclosure boundaries) |
+
+---
+
+## Local Development & Verification
+
+```bash
+# Install workspace dependencies
+npm install
+
+# Build @shopintel/mcp-server and the VS Code / Open VSX extension
+npm run build
+
+# Run all automated tests (mocked HTTP/provider & VS Code tests)
+npm test
+
+# Run static compliance checks
+npm run check:compliance
+
+# Package the VS Code / Open VSX .vsix bundle
+npm run package:vsix
+
+# Run full build + test + compliance gate
+npm run check
+```
+
+## License
+
+[MIT](LICENSE)

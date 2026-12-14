@@ -1,0 +1,67 @@
+{
+  "name": "@shopintel/mcp-server",
+  "version": "0.1.0",
+  "description": "Local-first, Strict BYOK Amazon and e-commerce product research MCP server and CLI",
+  "license": "MIT",
+  "homepage": "https://shopintel.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuberisDiash/shopintel.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/SuberisDiash/shopintel/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "amazon",
+    "ecommerce",
+    "product-research",
+    "competitor-research",
+    "byok",
+    "cursor",
+    "claude",
+    "vscode"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./service": {
+      "types": "./dist/service.d.ts",
+      "import": "./dist/service.js"
+    }
+  },
+  "bin": {
+    "mcp-server": "./dist/cli.js",
+    "shopintel": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && node --test dist-tests/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.0.0"
+  },
+  "optionalDependencies": {
+    "playwright": "^1.50.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
+}

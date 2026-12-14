@@ -1,0 +1,120 @@
+{
+  "name": "shopintel",
+  "displayName": "ShopIntel",
+  "description": "Local-first, Strict BYOK Amazon and e-commerce product research sidebar and BYOK setup for VS Code and Open VSX IDEs",
+  "version": "0.1.0",
+  "publisher": "SuberisDiash",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuberisDiash/shopintel.git"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./dist/extension.js",
+  "icon": "media/icon.png",
+  "categories": [
+    "Other",
+    "Data Science"
+  ],
+  "activationEvents": [],
+  "scripts": {
+    "build": "node esbuild.mjs && tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node -e \"require('node:fs').writeFileSync('dist-tests/package.json', '{\\\"type\\\":\\\"module\\\"}')\" && node --test dist-tests/tests/*.test.js",
+    "package:vsix": "vsce package --no-dependencies"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "shopintel",
+          "title": "ShopIntel",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "shopintel": [
+        {
+          "type": "webview",
+          "id": "shopintel.researchView",
+          "name": "Product Research & Setup"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "shopintel.openSetup",
+        "title": "ShopIntel: Open BYOK Setup & Onboarding"
+      },
+      {
+        "command": "shopintel.lookupProduct",
+        "title": "ShopIntel: Research ASIN / Product URL"
+      },
+      {
+        "command": "shopintel.copyMcpConfig",
+        "title": "ShopIntel: Copy MCP Client Config"
+      },
+      {
+        "command": "shopintel.clearSecrets",
+        "title": "ShopIntel: Clear Stored API Keys"
+      }
+    ],
+    "configuration": {
+      "title": "ShopIntel",
+      "properties": {
+        "shopintel.mode": {
+          "type": "string",
+          "enum": [
+            "local",
+            "custom",
+            "provider"
+          ],
+          "default": "local",
+          "description": "Strict BYOK execution mode: local Playwright/fetch fallback, custom endpoint, or managed provider."
+        },
+        "shopintel.provider": {
+          "type": "string",
+          "enum": [
+            "firecrawl",
+            "brightdata",
+            "apify"
+          ],
+          "default": "firecrawl",
+          "description": "BYOK extraction provider when shopintel.mode is set to 'provider'."
+        },
+        "shopintel.customEndpoint": {
+          "type": "string",
+          "default": "",
+          "description": "HTTPS endpoint URL (or http://localhost / http://127.0.0.1 for local dev) when shopintel.mode is 'custom'."
+        },
+        "shopintel.brightdataZone": {
+          "type": "string",
+          "default": "shopintel_unlocker",
+          "description": "Bright Data zone name used when shopintel.provider is 'brightdata'."
+        },
+        "shopintel.playwrightHeadless": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run local Playwright fallback in headless mode."
+        },
+        "shopintel.requestDelayMs": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 0,
+          "description": "Minimum delay in milliseconds between local fallback requests."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@shopintel/mcp-server": "*",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.0",
+    "ovsx": "^1.5.0",
+    "typescript": "^5.9.3"
+  }
+}

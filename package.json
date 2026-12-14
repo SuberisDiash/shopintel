@@ -1,0 +1,26 @@
+{
+  "name": "shopintel-monorepo",
+  "version": "0.1.0",
+  "description": "ShopIntel — open-source Strict BYOK Amazon & e-commerce research MCP server, CLI, and VS Code / Open VSX extension",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://shopintel.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuberisDiash/shopintel.git"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@shopintel/mcp-server && npm run build --workspace=shopintel",
+    "test": "npm test --workspace=@shopintel/mcp-server && npm test --workspace=shopintel",
+    "package:vsix": "npm run package:vsix --workspace=shopintel",
+    "check:compliance": "node scripts/compliance-check.mjs",
+    "check": "npm run build && npm test && npm run check:compliance"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
