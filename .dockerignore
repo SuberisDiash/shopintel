@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.git
+dist
+**/dist
+dist-tests
+**/dist-tests
+*.vsix
+integrations/*/stage
+integrations/*/*.mcpb
+integrations/zed-extension/target
+assets/screenshots
+.env
+.env.*
+*.log

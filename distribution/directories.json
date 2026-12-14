@@ -1,0 +1,244 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "name": "ShopIntel",
+    "registryName": "io.github.SuberisDiash/shopintel",
+    "npmPackage": "@shopintel/mcp-server",
+    "version": "0.1.1",
+    "license": "MIT",
+    "repositoryUrl": "https://github.com/SuberisDiash/shopintel",
+    "homepageUrl": "https://shopintel.dev",
+    "docsUrl": "https://shopintel.dev/docs.html",
+    "quickStartUrl": "https://shopintel.dev/quick-start.html",
+    "logo": {
+      "localPath": "assets/logo-400.png",
+      "rawUrl": "https://raw.githubusercontent.com/SuberisDiash/shopintel/main/assets/logo-400.png",
+      "dimensions": "400x400",
+      "format": "PNG (RGBA)"
+    },
+    "install": {
+      "transport": "stdio",
+      "command": "npx -y @shopintel/mcp-server",
+      "npx": "npx -y @shopintel/mcp-server",
+      "orcaCli": "orca bot tools add \"npx -y @shopintel/mcp-server\"",
+      "claudeCode": "claude mcp add shopintel -- npx -y @shopintel/mcp-server"
+    },
+    "compatibleClients": [
+      "Cursor",
+      "Claude Desktop",
+      "Claude Code",
+      "VS Code",
+      "Windsurf",
+      "Cline / Roo Code",
+      "Zed",
+      "Orca",
+      "JetBrains AI Assistant"
+    ],
+    "tools": [
+      {
+        "name": "get_product_specs",
+        "description": "Structured specs, features, brand, rating summary, and metadata for an Amazon ASIN or product URL"
+      },
+      {
+        "name": "get_review_sentiment",
+        "description": "Review rating breakdown, sentiment signals, and top praise/defect themes"
+      },
+      {
+        "name": "get_live_pricing",
+        "description": "Current price, list price, discount, currency, and Buy Box signals"
+      },
+      {
+        "name": "get_bsr_snapshot",
+        "description": "Best Sellers Rank (BSR) category and subcategory positions"
+      },
+      {
+        "name": "get_byok_status",
+        "description": "Secret-safe inspection of active BYOK mode, provider, and credential readiness"
+      }
+    ],
+    "shortDescription": "Local-first, Strict BYOK MCP server & IDE extension for live Amazon & e-commerce product specs, review sentiment, pricing, and BSR snapshots.",
+    "longDescription": "ShopIntel (@shopintel/mcp-server) is an open-source, Strict BYOK Model Context Protocol (MCP) server for Amazon & e-commerce product research. It works zero-config locally via Playwright/fetch fallback (SHOPINTEL_MODE=local) or with user-supplied endpoints/keys for Firecrawl, Bright Data, or Apify. Compatible with Cursor, Claude Desktop/Code, VS Code, Windsurf, Cline/Roo Code, Zed, Orca (orca bot tools add), and JetBrains IDEs."
+  },
+  "directories": [
+    {
+      "id": "glama",
+      "name": "Glama MCP Directory",
+      "url": "https://glama.ai/mcp/servers",
+      "listingUrl": "https://glama.ai/mcp/servers/SuberisDiash/shopintel",
+      "badgeUrl": "https://glama.ai/mcp/servers/SuberisDiash/shopintel/badges/score.svg",
+      "status": "listed_and_backlinked",
+      "readmeBacklinkAdded": true,
+      "fields": {
+        "repositoryUrl": "https://github.com/SuberisDiash/shopintel",
+        "name": "ShopIntel",
+        "npmPackage": "@shopintel/mcp-server",
+        "installCommand": "npx -y @shopintel/mcp-server",
+        "orcaCommand": "orca bot tools add \"npx -y @shopintel/mcp-server\"",
+        "category": "E-Commerce / Web Data",
+        "license": "MIT",
+        "logo": "assets/logo-400.png",
+        "tools": [
+          "get_product_specs",
+          "get_review_sentiment",
+          "get_live_pricing",
+          "get_bsr_snapshot",
+          "get_byok_status"
+        ]
+      }
+    },
+    {
+      "id": "smithery",
+      "name": "Smithery",
+      "url": "https://smithery.ai",
+      "submitUrl": "https://smithery.ai/new",
+      "status": "ready_for_authenticated_ui_submission",
+      "notes": "Requires GitHub OAuth sign-in in browser on smithery.ai to claim repository and publish server configuration.",
+      "fields": {
+        "name": "ShopIntel",
+        "qualifiedName": "@SuberisDiash/shopintel",
+        "repositoryUrl": "https://github.com/SuberisDiash/shopintel",
+        "homepageUrl": "https://shopintel.dev",
+        "npmPackage": "@shopintel/mcp-server",
+        "installCommand": "npx -y @shopintel/mcp-server",
+        "orcaCompatibility": "orca bot tools add \"npx -y @shopintel/mcp-server\"",
+        "category": "E-Commerce / Web Scraping / Research",
+        "license": "MIT",
+        "icon": "https://raw.githubusercontent.com/SuberisDiash/shopintel/main/assets/logo-400.png",
+        "description": "Local-first, Strict BYOK MCP server & IDE extension for live Amazon & e-commerce product specs, review sentiment, pricing, and BSR snapshots.",
+        "tools": [
+          "get_product_specs",
+          "get_review_sentiment",
+          "get_live_pricing",
+          "get_bsr_snapshot",
+          "get_byok_status"
+        ]
+      }
+    },
+    {
+      "id": "pulsemcp",
+      "name": "PulseMCP",
+      "url": "https://www.pulsemcp.com",
+      "submitUrl": "https://www.pulsemcp.com/submit",
+      "status": "blocked_by_cloudflare_http_403_manual_browser_required",
+      "gateCheck": {
+        "checkedUtc": "2026-12-14T09:50:28Z",
+        "httpStatus": 403,
+        "gate": "Cloudflare challenge",
+        "bypassAttempted": false
+      },
+      "notes": "Automated HTTP client receives HTTP 403 Cloudflare challenge; zero bypass attempted per operational policy. Submit manually via browser at https://www.pulsemcp.com/submit using the fields below.",
+      "fields": {
+        "serverName": "ShopIntel",
+        "repositoryUrl": "https://github.com/SuberisDiash/shopintel",
+        "homepageUrl": "https://shopintel.dev",
+        "npmPackage": "@shopintel/mcp-server",
+        "installCommand": "npx -y @shopintel/mcp-server",
+        "orcaCompatibility": "orca bot tools add \"npx -y @shopintel/mcp-server\"",
+        "category": "E-Commerce / Web Data / Research",
+        "license": "MIT",
+        "logo": "https://raw.githubusercontent.com/SuberisDiash/shopintel/main/assets/logo-400.png",
+        "shortDescription": "Local-first, Strict BYOK MCP server & IDE extension for live Amazon & e-commerce product specs, review sentiment, pricing, and BSR snapshots.",
+        "tools": [
+          "get_product_specs",
+          "get_review_sentiment",
+          "get_live_pricing",
+          "get_bsr_snapshot",
+          "get_byok_status"
+        ]
+      }
+    },
+    {
+      "id": "mcp.so",
+      "name": "MCP.so",
+      "url": "https://mcp.so",
+      "submitUrl": "https://mcp.so/submit",
+      "status": "ready_for_browser_submission",
+      "httpStatus": 200,
+      "notes": "Client-rendered React submission flow on mcp.so/submit (free review or premium). Requires user sign-in in browser.",
+      "fields": {
+        "title": "ShopIntel",
+        "name": "ShopIntel",
+        "type": "MCP Server",
+        "repositoryUrl": "https://github.com/SuberisDiash/shopintel",
+        "homepageUrl": "https://shopintel.dev",
+        "npmPackage": "@shopintel/mcp-server",
+        "installCommand": "npx -y @shopintel/mcp-server",
+        "orcaCompatibility": "orca bot tools add \"npx -y @shopintel/mcp-server\"",
+        "category": "E-Commerce / Web Data / Research",
+        "license": "MIT",
+        "logo": "https://raw.githubusercontent.com/SuberisDiash/shopintel/main/assets/logo-400.png",
+        "description": "Local-first, Strict BYOK MCP server & IDE extension for live Amazon & e-commerce product specs, review sentiment, pricing, and BSR snapshots.",
+        "tools": [
+          "get_product_specs",
+          "get_review_sentiment",
+          "get_live_pricing",
+          "get_bsr_snapshot",
+          "get_byok_status"
+        ]
+      }
+    },
+    {
+      "id": "mcpservers.org",
+      "name": "mcpservers.org (wong2/awesome-mcp-servers)",
+      "url": "https://mcpservers.org",
+      "submitUrl": "https://mcpservers.org/submit",
+      "relatedGithubRepo": "wong2/awesome-mcp-servers",
+      "status": "ready_for_browser_submission_with_contact_email",
+      "httpStatus": 200,
+      "upstreamPolicy": {
+        "repo": "wong2/awesome-mcp-servers",
+        "hasIssuesEnabled": false,
+        "readmeNotice": "We do not accept PRs. Please submit your MCP on the website: https://mcpservers.org/submit",
+        "workflowAutoClose": ".github/workflows/main.yml uses superbrothers/close-pull-request@v3 on pull_request_target opened",
+        "prOpened": false
+      },
+      "formFieldMappings": {
+        "plan": {
+          "selector": "#free-submit / input[name='plan']",
+          "value": "free"
+        },
+        "name": {
+          "selector": "#server-name",
+          "value": "ShopIntel"
+        },
+        "category": {
+          "selector": "#server-category",
+          "value": "web-scraping"
+        },
+        "description": {
+          "selector": "#server-description",
+          "value": "Local-first, Strict BYOK Amazon & e-commerce product specs, review sentiment, pricing, and BSR research MCP server (npx -y @shopintel/mcp-server)."
+        },
+        "url": {
+          "selector": "#server-url",
+          "value": "https://github.com/SuberisDiash/shopintel"
+        },
+        "registryName": {
+          "selector": "#registry-name",
+          "value": "io.github.SuberisDiash/shopintel"
+        },
+        "hasRemote": {
+          "selector": "#has-remote",
+          "value": false
+        },
+        "email": {
+          "selector": "#contact-email",
+          "value": "<USER_INPUT_REQUIRED_IN_BROWSER>"
+        }
+      },
+      "metadata": {
+        "installCommand": "npx -y @shopintel/mcp-server",
+        "orcaCommand": "orca bot tools add \"npx -y @shopintel/mcp-server\"",
+        "license": "MIT",
+        "logo": "assets/logo-400.png",
+        "tools": [
+          "get_product_specs",
+          "get_review_sentiment",
+          "get_live_pricing",
+          "get_bsr_snapshot",
+          "get_byok_status"
+        ]
+      }
+    }
+  ]
+}

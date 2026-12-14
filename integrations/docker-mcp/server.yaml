@@ -1,0 +1,64 @@
+name: shopintel
+image: mcp/shopintel
+type: server
+meta:
+  category: productivity
+  tags:
+    - ecommerce
+    - amazon
+    - product-research
+    - web-scraping
+    - byok
+    - mcp
+about:
+  title: ShopIntel
+  description: Local-first, Strict BYOK Amazon and e-commerce product research MCP server (specs, review sentiment, live pricing, BSR snapshots).
+  icon: https://shopintel.dev/assets/favicon.svg
+source:
+  project: https://github.com/SuberisDiash/shopintel
+  branch: main
+config:
+  description: Configure Strict BYOK mode (local fallback, custom endpoint, or Firecrawl, Bright Data, or Apify provider keys).
+  secrets:
+    - name: shopintel.firecrawl_api_key
+      env: FIRECRAWL_API_KEY
+      example: <FIRECRAWL_API_KEY>
+    - name: shopintel.brightdata_api_token
+      env: BRIGHTDATA_API_TOKEN
+      example: <BRIGHTDATA_API_TOKEN>
+    - name: shopintel.apify_token
+      env: APIFY_TOKEN
+      example: <APIFY_TOKEN>
+    - name: shopintel.api_token
+      env: SHOPINTEL_API_TOKEN
+      example: <SHOPINTEL_API_TOKEN>
+  env:
+    - name: SHOPINTEL_MODE
+      value: "{{shopintel.mode}}"
+      example: local
+    - name: SHOPINTEL_PROVIDER
+      value: "{{shopintel.provider}}"
+      example: firecrawl
+    - name: SHOPINTEL_API_ENDPOINT
+      value: "{{shopintel.api_endpoint}}"
+      example: https://your-gateway.example.com/scrape
+    - name: BRIGHTDATA_ZONE
+      value: "{{shopintel.brightdata_zone}}"
+      example: shopintel_unlocker
+  parameters:
+    type: object
+    properties:
+      mode:
+        type: string
+        description: "Strict BYOK mode: local (zero API keys), custom, or provider."
+        default: local
+      provider:
+        type: string
+        description: "Managed BYOK provider when mode is provider: firecrawl, brightdata, or apify."
+      api_endpoint:
+        type: string
+        description: "HTTPS custom relay endpoint URL (or http://localhost) when mode is custom."
+      brightdata_zone:
+        type: string
+        description: "Bright Data Web Unlocker or proxy zone name (used when provider is brightdata)."
+        default: shopintel_unlocker

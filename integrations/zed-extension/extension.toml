@@ -1,0 +1,10 @@
+id = "shopintel"
+name = "ShopIntel"
+version = "0.1.1"
+schema_version = 1
+authors = ["SuberisDiash"]
+description = "Strict BYOK Amazon & e-commerce product research Context Server (specs, reviews, pricing, BSR)"
+repository = "https://github.com/SuberisDiash/shopintel"
+
+[context_servers.shopintel]
+name = "ShopIntel"

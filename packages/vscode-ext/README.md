@@ -12,6 +12,16 @@ Local-first, Strict BYOK Amazon and e-commerce product research sidebar for VS C
 - **Secret-Safe MCP Config Snippets**: Copy ready-to-paste MCP client configs for Cursor, Claude Desktop/Code, and VS Code using environment variable placeholders (`${FIRECRAWL_API_KEY}`, `${BRIGHTDATA_API_TOKEN}`, `${APIFY_TOKEN}`, `${SHOPINTEL_API_TOKEN}`), never raw secrets.
 - **Privacy First**: Zero telemetry, zero phone-home analytics, and zero unsolicited popups.
 
+## Live Preview & Screenshots
+
+Verified live Amazon US lookup (`B09XS7JWHH` — *Sony WH-1000XM5*) running in `local` mode with zero external API keys:
+
+### Product Research Sidebar & BYOK Setup
+![ShopIntel Product Research Sidebar](media/sidebar-research.png)
+
+### Structured MCP & CLI JSON Output
+![ShopIntel MCP and CLI Output](media/mcp-cli-output.png)
+
 ## Commands
 
 - `ShopIntel: Open BYOK Setup & Onboarding` (`shopintel.openSetup`)

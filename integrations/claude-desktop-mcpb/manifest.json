@@ -1,0 +1,134 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "shopintel",
+  "display_name": "ShopIntel",
+  "version": "0.1.1",
+  "description": "Local-first, Strict BYOK Amazon and e-commerce product research MCP server (specs, reviews, pricing, BSR).",
+  "long_description": "ShopIntel gives Claude Desktop 5 structured Amazon and e-commerce product research tools with Strict BYOK privacy: zero telemetry, zero SaaS lock-in, and full support for zero-key local Playwright/fetch fallback, self-hosted custom endpoints, or your own Firecrawl, Bright Data, or Apify API keys.",
+  "author": {
+    "name": "SuberisDiash",
+    "url": "https://shopintel.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuberisDiash/shopintel.git"
+  },
+  "homepage": "https://shopintel.dev",
+  "documentation": "https://shopintel.dev/docs.html",
+  "support": "https://github.com/SuberisDiash/shopintel/issues",
+  "license": "MIT",
+  "icon": "icon.png",
+  "privacy_policies": [
+    "https://shopintel.dev/privacy.html"
+  ],
+  "keywords": [
+    "mcp",
+    "amazon",
+    "ecommerce",
+    "product-research",
+    "competitor-research",
+    "byok"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/dist/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/dist/cli.js"
+      ],
+      "env": {
+        "SHOPINTEL_MODE": "${user_config.shopintel_mode}",
+        "SHOPINTEL_PROVIDER": "${user_config.shopintel_provider}",
+        "SHOPINTEL_API_ENDPOINT": "${user_config.shopintel_api_endpoint}",
+        "FIRECRAWL_API_KEY": "${user_config.firecrawl_api_key}",
+        "BRIGHTDATA_API_TOKEN": "${user_config.brightdata_api_token}",
+        "BRIGHTDATA_ZONE": "${user_config.brightdata_zone}",
+        "APIFY_TOKEN": "${user_config.apify_token}"
+      }
+    }
+  },
+  "user_config": {
+    "shopintel_mode": {
+      "type": "string",
+      "title": "Execution Mode",
+      "description": "Strict BYOK execution mode: local (zero API keys), custom, or provider.",
+      "required": false,
+      "default": "local"
+    },
+    "shopintel_provider": {
+      "type": "string",
+      "title": "BYOK Provider",
+      "description": "Managed extraction provider when mode is set to provider (firecrawl, brightdata, or apify).",
+      "required": false,
+      "default": "firecrawl"
+    },
+    "shopintel_api_endpoint": {
+      "type": "string",
+      "title": "Custom Endpoint URL",
+      "description": "HTTPS scraping relay URL (or http://localhost) when mode is set to custom.",
+      "required": false
+    },
+    "brightdata_zone": {
+      "type": "string",
+      "title": "Bright Data Zone",
+      "description": "Bright Data Web Unlocker or proxy zone name when provider is brightdata.",
+      "required": false,
+      "default": "shopintel_unlocker"
+    },
+    "firecrawl_api_key": {
+      "type": "string",
+      "title": "Firecrawl API Key",
+      "description": "Your Firecrawl BYOK API key (used when mode is provider and provider is firecrawl).",
+      "required": false,
+      "sensitive": true
+    },
+    "brightdata_api_token": {
+      "type": "string",
+      "title": "Bright Data API Token",
+      "description": "Your Bright Data BYOK API token (used when mode is provider and provider is brightdata).",
+      "required": false,
+      "sensitive": true
+    },
+    "apify_token": {
+      "type": "string",
+      "title": "Apify Token",
+      "description": "Your Apify BYOK personal API token (used when mode is provider and provider is apify).",
+      "required": false,
+      "sensitive": true
+    }
+  },
+  "tools": [
+    {
+      "name": "get_product_specs",
+      "description": "Extract normalized product specifications, brand, fulfillment (FBA/FBM/Amazon), category path, bullets, and variations for an Amazon ASIN or product URL."
+    },
+    {
+      "name": "get_review_sentiment",
+      "description": "Extract customer review ratings, star distribution, verified purchase ratio, sample reviews, and praise/defect themes for an Amazon ASIN or product URL."
+    },
+    {
+      "name": "get_live_pricing",
+      "description": "Extract live pricing signals including Buy Box price, list price, coupons, Subscribe & Save discount, deal badge, stock status, and offer count."
+    },
+    {
+      "name": "get_bsr_snapshot",
+      "description": "Capture Best Sellers Rank (BSR) category snapshots sequentially for 1 to 20 ASINs or URLs, capturing per-item errors without failing the entire batch."
+    },
+    {
+      "name": "get_byok_status",
+      "description": "Inspect redacted ShopIntel BYOK mode, provider, endpoint, and credential readiness, optionally running a live probe against an ASIN or URL."
+    }
+  ]
+}

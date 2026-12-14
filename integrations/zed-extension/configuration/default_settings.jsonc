@@ -1,0 +1,18 @@
+{
+  // Execution mode: "local" (zero API keys), "custom", or "provider"
+  "mode": "local",
+  // Managed provider when mode = "provider": "firecrawl", "brightdata", or "apify"
+  "provider": "firecrawl",
+  // Custom HTTPS endpoint when mode = "custom"
+  // "custom_endpoint": "https://your-gateway.example.com/scrape",
+  // Bright Data zone when provider = "brightdata"
+  "brightdata_zone": "shopintel_unlocker",
+  // Local fallback settings
+  "playwright_headless": true,
+  "request_delay_ms": 2000
+  // Optional BYOK secrets (leave unset unless using custom/provider mode):
+  // "firecrawl_api_key": "",
+  // "brightdata_api_token": "",
+  // "apify_token": "",
+  // "custom_api_token": ""
+}
