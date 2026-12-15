@@ -2,7 +2,7 @@
   "name": "shopintel",
   "displayName": "ShopIntel",
   "description": "Local-first, Strict BYOK Amazon and e-commerce product research sidebar and BYOK setup for VS Code and Open VSX IDEs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "SuberisDiash",
   "license": "MIT",
   "repository": {
