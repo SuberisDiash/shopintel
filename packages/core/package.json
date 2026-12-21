@@ -1,6 +1,6 @@
 {
   "name": "@shopintel/mcp-server",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.SuberisDiash/shopintel",
   "description": "Local-first, Strict BYOK Amazon and e-commerce product research MCP server and CLI",
   "license": "MIT",

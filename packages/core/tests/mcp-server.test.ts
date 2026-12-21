@@ -354,7 +354,7 @@ test('MCP stdio subprocess performs initialize, tools/list, and get_byok_status 
   try {
     assert.deepEqual(client.getServerVersion(), {
       name: '@shopintel/mcp-server',
-      version: '0.1.0',
+      version: '0.1.2',
     });
 
     const tools = await client.listTools();

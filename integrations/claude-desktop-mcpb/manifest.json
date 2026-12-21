@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "shopintel",
   "display_name": "ShopIntel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Local-first, Strict BYOK Amazon and e-commerce product research MCP server (specs, reviews, pricing, BSR).",
   "long_description": "ShopIntel gives Claude Desktop 5 structured Amazon and e-commerce product research tools with Strict BYOK privacy: zero telemetry, zero SaaS lock-in, and full support for zero-key local Playwright/fetch fallback, self-hosted custom endpoints, or your own Firecrawl, Bright Data, or Apify API keys.",
   "author": {

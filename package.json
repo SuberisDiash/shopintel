@@ -1,6 +1,6 @@
 {
   "name": "shopintel-monorepo",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "ShopIntel — open-source Strict BYOK Amazon & e-commerce research MCP server, CLI, and VS Code / Open VSX extension",
   "private": true,
   "type": "module",

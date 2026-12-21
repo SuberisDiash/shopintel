@@ -67,25 +67,25 @@ test('1. Registry & package version contract preserves MCP server version invari
   const serverJson = readJson('server.json');
   assert.match(String(serverJson.$schema ?? ''), /2025-12-11/, 'server.json must target 2025-12-11 schema');
   assert.equal(serverJson.name, 'io.github.SuberisDiash/shopintel');
-  assert.equal(serverJson.version, '0.1.1');
+  assert.equal(serverJson.version, '0.1.2');
 
   assert.ok(Array.isArray(serverJson.packages) && serverJson.packages.length > 0, 'server.json must declare packages');
   const npmPkg = serverJson.packages.find(
     (pkg) => pkg.registryType === 'npm' && pkg.identifier === '@shopintel/mcp-server',
   );
   assert.ok(npmPkg, 'server.json must include npm package @shopintel/mcp-server');
-  assert.equal(npmPkg.version, '0.1.1');
+  assert.equal(npmPkg.version, '0.1.2');
 
   const corePkg = readJson('packages', 'core', 'package.json');
   assert.equal(corePkg.name, '@shopintel/mcp-server');
-  assert.equal(corePkg.version, '0.1.1');
+  assert.equal(corePkg.version, '0.1.2');
   assert.equal(corePkg.mcpName, 'io.github.SuberisDiash/shopintel');
 
   const mcpServerTs = readUtf8('packages', 'core', 'src', 'mcp-server.ts');
   assert.match(
     mcpServerTs,
-    /export const SHOPINTEL_MCP_SERVER_VERSION\s*=\s*'0\.1\.0';/,
-    "SHOPINTEL_MCP_SERVER_VERSION must remain '0.1.0' in packages/core/src/mcp-server.ts",
+    /export const SHOPINTEL_MCP_SERVER_VERSION\s*=\s*'0\.1\.2';/,
+    "SHOPINTEL_MCP_SERVER_VERSION must be '0.1.2' in packages/core/src/mcp-server.ts",
   );
 });
 
@@ -155,13 +155,13 @@ test('2b. Zed Context Server extension files and metadata', () => {
   const extensionToml = readUtf8(...zedDir, 'extension.toml');
   assert.match(extensionToml, /^id\s*=\s*"shopintel"/m);
   assert.match(extensionToml, /^name\s*=\s*"ShopIntel"/m);
-  assert.match(extensionToml, /^version\s*=\s*"0\.1\.1"/m);
+  assert.match(extensionToml, /^version\s*=\s*"0\.1\.2"/m);
   assert.match(extensionToml, /^schema_version\s*=\s*1\b/m);
   assert.match(extensionToml, /^\[context_servers\.shopintel\]/m);
 
   const cargoToml = readUtf8(...zedDir, 'Cargo.toml');
   assert.match(cargoToml, /^name\s*=\s*"shopintel_zed"/m);
-  assert.match(cargoToml, /^version\s*=\s*"0\.1\.1"/m);
+  assert.match(cargoToml, /^version\s*=\s*"0\.1\.2"/m);
   assert.match(cargoToml, /crate-type\s*=\s*\[\s*"cdylib"\s*\]/);
   assert.match(cargoToml, /^zed_extension_api\s*=/m);
 
@@ -189,7 +189,7 @@ test('2c. Claude Desktop MCPB manifest, gitignore, and optional .mcpb archive', 
 
   assert.equal(manifest.manifest_version, '0.3');
   assert.equal(manifest.name, 'shopintel');
-  assert.equal(manifest.version, '0.1.1');
+  assert.equal(manifest.version, '0.1.2');
   assert.equal(manifest.server?.type, 'node');
   assert.equal(manifest.server?.entry_point, 'server/dist/cli.js');
 
@@ -228,18 +228,18 @@ test('2c. Claude Desktop MCPB manifest, gitignore, and optional .mcpb archive', 
   assert.match(mcpbGitignore, /^stage\/?$/m, 'claude-desktop-mcpb .gitignore must ignore stage/');
   assert.match(mcpbGitignore, /^\*\.mcpb$/m, 'claude-desktop-mcpb .gitignore must ignore *.mcpb');
 
-  const archivePath = absPath(...mcpbDir, 'shopintel-0.1.1.mcpb');
+  const archivePath = absPath(...mcpbDir, 'shopintel-0.1.2.mcpb');
   if (fs.existsSync(archivePath)) {
     const stat = fs.statSync(archivePath);
-    assert.ok(stat.size > 0, 'shopintel-0.1.1.mcpb must be non-empty when present');
+    assert.ok(stat.size > 0, 'shopintel-0.1.2.mcpb must be non-empty when present');
     const header = fs.readFileSync(archivePath).subarray(0, 4);
     assert.ok(
       header.equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])),
-      'shopintel-0.1.1.mcpb must have a valid ZIP header',
+      'shopintel-0.1.2.mcpb must have a valid ZIP header',
     );
     const unzipCheck = spawnSync('unzip', ['-t', archivePath], { encoding: 'utf8' });
     if (!unzipCheck.error) {
-      assert.equal(unzipCheck.status, 0, `unzip -t failed on shopintel-0.1.1.mcpb:\n${unzipCheck.stderr}`);
+      assert.equal(unzipCheck.status, 0, `unzip -t failed on shopintel-0.1.2.mcpb:\n${unzipCheck.stderr}`);
     }
   }
 });

@@ -24,8 +24,8 @@ In Zed, you can test locally via **Zed: Install Dev Extension** pointing to `int
    ```toml
    [shopintel]
    submodule = "extensions/shopintel"
-   version = "0.1.1"
+   version = "0.1.2"
    ```
    *(If keeping the extension inside this monorepo, set `path = "integrations/zed-extension"` in `extensions.toml` or mirror `integrations/zed-extension/` to a standalone repo if required by Zed's extension registry).*
-2. Verify `extension.toml` `id` (`shopintel`), `version` (`0.1.1`), and `[context_servers.shopintel]` match `CONTEXT_SERVER_ID` in `src/lib.rs`.
+2. Verify `extension.toml` `id` (`shopintel`), `version` (`0.1.2`), and `[context_servers.shopintel]` match `CONTEXT_SERVER_ID` in `src/lib.rs`.
 3. Open a PR against `zed-industries/extensions` following their Context Server extension checklist.
