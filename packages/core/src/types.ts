@@ -46,6 +46,7 @@ export interface RedactedShopIntelStatus {
   brightdataZone?: string;
   playwrightHeadless: boolean;
   requestDelayMs: number;
+  guidance?: string;
 }
 
 export interface HttpResponseLike {

@@ -10,7 +10,22 @@ Open-source TypeScript MCP server (`@shopintel/mcp-server`), CLI (`shopintel`), 
 - **VS Code Marketplace:** [`SuberisDiash.shopintel`](https://marketplace.visualstudio.com/items?itemName=SuberisDiash.shopintel) (`code --install-extension SuberisDiash.shopintel`)
 - **Open VSX (Cursor, Windsurf, VSCodium, Trae, Kiro):** [`SuberisDiash.shopintel`](https://open-vsx.org/extension/SuberisDiash/shopintel)
 - **1-Click MCP Install:** [Install in Cursor](https://cursor.com/install-mcp?name=shopintel&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBzaG9waW50ZWwvbWNwLXNlcnZlciJdLCJlbnYiOnsiU0hPUElOVEVMX01PREUiOiJsb2NhbCJ9fQ%3D%3D) · [Install in VS Code](https://vscode.dev/redirect/mcp/install?name=shopintel&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40shopintel%2Fmcp-server%22%5D%2C%22env%22%3A%7B%22SHOPINTEL_MODE%22%3A%22local%22%7D%7D)
-- **Website & Docs:** [https://shopintel.dev](https://shopintel.dev) · [Quick Start](https://shopintel.dev/quick-start) · [Providers](https://shopintel.dev/providers) · [FTC Disclosure](https://shopintel.dev/ftc-disclosure) · [Privacy](https://shopintel.dev/privacy)
+- **Website & Docs:** [https://shopintel.dev](https://shopintel.dev) · [Quick Start](https://shopintel.dev/quick-start) · [Provider Comparison Guide](https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon) · [Providers](https://shopintel.dev/providers) · [FTC Disclosure](https://shopintel.dev/ftc-disclosure) · [Privacy](https://shopintel.dev/privacy)
+
+---
+
+## 3 Copy-Ready E-Commerce Prompts
+
+Paste any of these straight into **Cursor**, **Claude**, **VS Code**, **Windsurf**, or **Cline** after connecting ShopIntel:
+
+1. **Negative Review Top-3 Return Reasons (`get_review_sentiment`)**
+   > *"Use ShopIntel `get_review_sentiment` on ASIN `B09XS7JWHH` (US, `maxPages: 3`). Summarize the top 3 customer complaints and likely return drivers, quote the sharpest 1–2 star defect themes, and recommend specific listing or packaging fixes."*
+
+2. **20-ASIN BSR & Buy Box Price Monitor (`get_bsr_snapshot` + `get_live_pricing`)**
+   > *"Run ShopIntel `get_bsr_snapshot` on these competitor ASINs `[B09XS7JWHH, B0CCZ26B5V, B0C33XXS56]` (up to 20 ASINs) and call `get_live_pricing` on the top 3 ranked listings. Output a comparison table of category BSR, Buy Box price, list discount, active coupons, Subscribe & Save %, and stock status."*
+
+3. **Competitor Spec & Feature-Gap Teardown (`get_product_specs` + `get_review_sentiment`)**
+   > *"Compare ASIN `B09XS7JWHH` against 2 category rivals using `get_product_specs` and `get_review_sentiment`. Build a side-by-side spec matrix (brand, FBA/FBM fulfillment, key specs, variations) and highlight unmet feature gaps buyers complain about."*
 
 ---
 
@@ -35,8 +50,9 @@ All credentials stay strictly local on your machine:
     }
   }
   ```
-- **Claude Desktop** (`claude_desktop_config.json`) & **Claude Code** (`claude mcp add shopintel -- npx -y @shopintel/mcp-server` or `.mcp.json`):
-  Uses the same `mcpServers.shopintel` entry with your chosen `SHOPINTEL_MODE` and optional provider token.
+- **Claude Code** (`claude mcp add shopintel -- npx -y @shopintel/mcp-server` or `.mcp.json`) & **Claude Desktop** (`claude_desktop_config.json` or `.mcpb` desktop bundle):
+  - **Claude Code `.mcp.json`**: Uses `mcpServers.shopintel` above; reference BYOK shell env vars with `${VAR}` (for example `"FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"`).
+  - **Claude Desktop**: Uses `mcpServers.shopintel` in `claude_desktop_config.json` with a literal key in `env`, or install the `.mcpb` bundle (`integrations/claude-desktop-mcpb`) to store keys via Claude Desktop's `user_config` UI.
 - **VS Code** (`.vscode/mcp.json`):
   ```json
   {
@@ -52,6 +68,7 @@ All credentials stay strictly local on your machine:
     }
   }
   ```
+  For BYOK keys in **Cursor** or **VS Code**, reference shell environment variables with `${env:VAR}` (for example `"FIRECRAWL_API_KEY": "${env:FIRECRAWL_API_KEY}"`).
 - **Windsurf, Cline / Roo Code, Zed, JetBrains AI Assistant & Orca**:
   - **Windsurf (`~/.codeium/windsurf/mcp_config.json`) & Cline / Roo Code (`cline_mcp_settings.json`)**: Use the same `mcpServers.shopintel` block as Cursor above.
   - **Zed (`settings.json` → `context_servers`)**:
@@ -67,19 +84,21 @@ All credentials stay strictly local on your machine:
   - **JetBrains AI Assistant**: *Settings → Tools → AI Assistant → Model Context Protocol (MCP)* → Add stdio server with command `npx -y @shopintel/mcp-server`.
   - **Orca / CLI Agents**: Register stdio MCP command `npx -y @shopintel/mcp-server` (e.g., `orca bot tools add "npx -y @shopintel/mcp-server"` or `codex mcp add shopintel -- npx -y @shopintel/mcp-server`).
 
-### 2. Choose Your Strict BYOK Mode
+### 2. Scaling Beyond Local Mode (Strict BYOK)
 
 ShopIntel enforces a **Strict BYOK** (Bring Your Own Key) architecture with zero popups and zero telemetry:
 
-1. **Local Playwright / `fetch` Fallback (`SHOPINTEL_MODE=local`)**: Runs locally with zero paid API keys. Ideal for single-ASIN lookups, prototyping, and offline-credential setups.
+1. **Local Playwright / `fetch` Fallback (`SHOPINTEL_MODE=local`)**: Runs locally with zero paid API keys. Ideal for single-ASIN lookups, prototyping, and offline-credential setups. Increase `SHOPINTEL_REQUEST_DELAY_MS` (default `2000`) for gentler local pacing.
 2. **Custom Endpoint (`SHOPINTEL_MODE=custom`)**: Point `SHOPINTEL_API_ENDPOINT` to your own scraping proxy, internal API gateway, or self-hosted relay.
-3. **1-Click BYOK Provider Sign-Up (`SHOPINTEL_MODE=provider`)**: Bring your own API key from any supported provider:
+3. **Managed BYOK Providers (`SHOPINTEL_MODE=provider`)**: When local mode hits Amazon CAPTCHAs/rate limits or you need higher multi-ASIN batch throughput, bring your own API key from any supported provider:
    - [Firecrawl](https://go.shopintel.dev/firecrawl) (`FIRECRAWL_API_KEY`) — LLM-ready Markdown & structured extraction
    - [Bright Data](https://go.shopintel.dev/brightdata) (`BRIGHTDATA_API_TOKEN`, `BRIGHTDATA_ZONE`) — residential proxies, Web Unlocker & Amazon datasets
    - [Apify](https://go.shopintel.dev/apify) (`APIFY_TOKEN`) — modular Amazon product, review, and BSR Actors
    - [Railway (Optional Custom Endpoint Hosting)](https://go.shopintel.dev/railway) — optional cloud hosting for self-hosted `SHOPINTEL_API_ENDPOINT` relays
 
-Using these links supports this open-source project at no extra cost. See [https://shopintel.dev/ftc-disclosure](https://shopintel.dev/ftc-disclosure) and [https://shopintel.dev/providers](https://shopintel.dev/providers) for full editorial independence and affiliate transparency details.
+> **Need help picking a provider?** Read the side-by-side comparison & setup guide: **[Firecrawl vs. Bright Data vs. Apify for Amazon Research](https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon)**.
+
+*Disclosure: Using these links supports this open-source project at no extra cost. See [https://shopintel.dev/ftc-disclosure](https://shopintel.dev/ftc-disclosure) and [https://shopintel.dev/providers](https://shopintel.dev/providers) for full editorial independence and affiliate transparency details.*
 
 ---
 

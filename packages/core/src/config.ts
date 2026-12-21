@@ -11,6 +11,8 @@ export const DEFAULT_BRIGHTDATA_ZONE = 'shopintel_unlocker';
 export const DEFAULT_APIFY_ACTOR_ID = 'junglee~free-amazon-product-scraper';
 export const DEFAULT_REQUEST_DELAY_MS = 2000;
 export const DEFAULT_TIMEOUT_MS = 20000;
+export const BYOK_COMPARISON_GUIDE_URL =
+  'https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon';
 
 const VALID_MODES = new Set<ShopIntelMode>(['local', 'custom', 'provider']);
 const VALID_PROVIDERS = new Set<ShopIntelProvider>(['firecrawl', 'brightdata', 'apify']);
@@ -272,6 +274,20 @@ export function getRedactedStatus(config: ShopIntelConfig): RedactedShopIntelSta
     credentialsConfigured = false;
   }
 
+  const hasProviderKey = Boolean(
+    config.firecrawlApiKey || config.brightdataApiToken || config.apifyToken,
+  );
+  let guidance: string | undefined;
+  if (config.mode === 'local' && !hasProviderKey) {
+    guidance =
+      'Running in local mode (zero API keys required). If you hit Amazon CAPTCHAs, rate limits, or need higher batch throughput, ' +
+      `increase SHOPINTEL_REQUEST_DELAY_MS or plug in your own BYOK key (Firecrawl, Bright Data, or Apify)—compare providers & setup: ${BYOK_COMPARISON_GUIDE_URL}`;
+  } else if (config.mode === 'provider' && !credentialsConfigured) {
+    guidance =
+      `Provider "${config.provider ?? 'unspecified'}" is missing its BYOK API key. ` +
+      `Compare providers & setup: ${BYOK_COMPARISON_GUIDE_URL}`;
+  }
+
   return {
     mode: config.mode,
     provider: config.provider,
@@ -280,5 +296,6 @@ export function getRedactedStatus(config: ShopIntelConfig): RedactedShopIntelSta
     brightdataZone: config.brightdataZone,
     playwrightHeadless: config.playwrightHeadless,
     requestDelayMs: config.requestDelayMs,
+    ...(guidance ? { guidance } : {}),
   };
 }

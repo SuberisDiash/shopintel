@@ -360,7 +360,7 @@ export function renderSidebarHtml(options: SidebarHtmlOptions = {}): string {
     <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;">
 
     <h3>1-Click BYOK Onboarding</h3>
-    <p>Create your own API key with a supported provider or deploy a custom endpoint:</p>
+    <p>Create your own API key with a supported provider or deploy a custom endpoint (<a href="https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon" target="_blank" rel="noopener noreferrer">compare Firecrawl vs. Bright Data vs. Apify</a>):</p>
     <ul class="onboarding-links">
       <li><a href="https://go.shopintel.dev/firecrawl" target="_blank" rel="noopener noreferrer">Sign up for Firecrawl</a></li>
       <li><a href="https://go.shopintel.dev/brightdata" target="_blank" rel="noopener noreferrer">Sign up for Bright Data</a></li>

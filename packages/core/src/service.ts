@@ -1,5 +1,11 @@
 import { createAdapter, getMarketplaceDomain, resolveTarget } from './adapters/index.js';
-import { getRedactedStatus, loadConfigFromEnv, parseConfig, redactSecrets } from './config.js';
+import {
+  BYOK_COMPARISON_GUIDE_URL,
+  getRedactedStatus,
+  loadConfigFromEnv,
+  parseConfig,
+  redactSecrets,
+} from './config.js';
 import {
   parseBsrItemSnapshot,
   parseLivePricing,
@@ -22,6 +28,7 @@ import {
 
 export * from './types.js';
 export {
+  BYOK_COMPARISON_GUIDE_URL,
   DEFAULT_APIFY_ACTOR_ID,
   DEFAULT_BRIGHTDATA_ZONE,
   DEFAULT_REQUEST_DELAY_MS,
@@ -239,9 +246,13 @@ export class ShopIntelService {
       );
     }
     if (inputs.length > 20) {
+      const scaleHint =
+        this.config.mode === 'local'
+          ? `Split into batches of 20 or fewer, or plug in your own BYOK key (Firecrawl, Bright Data, or Apify) for higher batch throughput—compare providers & setup: ${BYOK_COMPARISON_GUIDE_URL}`
+          : `Split into batches of 20 or fewer—compare BYOK providers & scaling setup: ${BYOK_COMPARISON_GUIDE_URL}`;
       throw new ShopIntelError(
         'INVALID_TARGET',
-        'A maximum of 20 ASINs/URLs per BSR snapshot batch is supported.',
+        `A maximum of 20 ASINs/URLs per BSR snapshot batch is supported (received ${inputs.length}). ${scaleHint}`,
       );
     }
 

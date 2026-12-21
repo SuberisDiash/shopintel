@@ -1,8 +1,9 @@
-import { redactSecrets } from '../config.js';
+import { BYOK_COMPARISON_GUIDE_URL, redactSecrets } from '../config.js';
 import {
   type AdapterDependencies,
   type ExtractionAdapter,
   type ExtractionRequest,
+  type HttpResponseLike,
   type RawExtractionPayload,
   type ShopIntelConfig,
   ShopIntelError,
@@ -33,8 +34,14 @@ export function isBlockedOrCaptchaHtml(html: string): boolean {
 
 function buildBlockedGuidance(reason: string): string {
   return (
-    `${reason} Increase SHOPINTEL_REQUEST_DELAY_MS (e.g. 3000-5000), reduce batch size, ` +
-    `or switch SHOPINTEL_MODE=provider with Firecrawl, Bright Data, or Apify.`
+    `${reason} Increase SHOPINTEL_REQUEST_DELAY_MS for gentler local fetching, ` +
+    `or plug in your own BYOK key (Firecrawl, Bright Data, or Apify) for higher throughput—compare providers & setup: ${BYOK_COMPARISON_GUIDE_URL}`
+  );
+}
+
+function buildLocalFailureGuidance(reason: string): string {
+  return (
+    `${reason} For higher reliability beyond local mode, plug in your own BYOK key (Firecrawl, Bright Data, or Apify)—compare providers & setup: ${BYOK_COMPARISON_GUIDE_URL}`
   );
 }
 
@@ -111,7 +118,9 @@ export class LocalAdapter implements ExtractionAdapter {
         if (name === 'TimeoutError' || name === 'AbortError') {
           throw new ShopIntelError(
             'TIMEOUT',
-            `Playwright fetch timed out after ${this.config.timeoutMs}ms: ${redactSecrets(msg, this.config)}`,
+            buildLocalFailureGuidance(
+              `Playwright fetch timed out after ${this.config.timeoutMs}ms: ${redactSecrets(msg, this.config)}.`,
+            ),
           );
         }
         if (this.config.localEngine !== 'playwright' && isPlaywrightUnavailableError(err)) {
@@ -119,7 +128,7 @@ export class LocalAdapter implements ExtractionAdapter {
         }
         throw new ShopIntelError(
           'UPSTREAM_ERROR',
-          `Playwright fetch failed: ${redactSecrets(msg, this.config)}`,
+          buildLocalFailureGuidance(`Playwright fetch failed: ${redactSecrets(msg, this.config)}.`),
         );
       }
     }
@@ -138,7 +147,9 @@ export class LocalAdapter implements ExtractionAdapter {
       if (this.config.localEngine === 'playwright') {
         throw new ShopIntelError(
           'UPSTREAM_ERROR',
-          `Playwright is not installed (${redactSecrets(err instanceof Error ? err.message : String(err), this.config)}).`,
+          buildLocalFailureGuidance(
+            `Playwright is not installed (${redactSecrets(err instanceof Error ? err.message : String(err), this.config)}).`,
+          ),
         );
       }
       return null;
@@ -146,7 +157,10 @@ export class LocalAdapter implements ExtractionAdapter {
 
     if (!pw.chromium?.launch) {
       if (this.config.localEngine === 'playwright') {
-        throw new ShopIntelError('UPSTREAM_ERROR', 'Playwright chromium launcher is unavailable.');
+        throw new ShopIntelError(
+          'UPSTREAM_ERROR',
+          buildLocalFailureGuidance('Playwright chromium launcher is unavailable.'),
+        );
       }
       return null;
     }
@@ -160,10 +174,12 @@ export class LocalAdapter implements ExtractionAdapter {
         timeout: this.config.timeoutMs,
       });
       const status = response?.status();
-      if (status === 429 || status === 503) {
+      if (status === 403 || status === 429 || status === 503) {
         throw new ShopIntelError(
           'BLOCKED_OR_CAPTCHA',
-          buildBlockedGuidance(`Local Playwright received HTTP ${status} from target storefront.`),
+          buildBlockedGuidance(
+            `Amazon challenged or rate-limited this local Playwright request (HTTP ${status}).`,
+          ),
           status,
         );
       }
@@ -177,12 +193,14 @@ export class LocalAdapter implements ExtractionAdapter {
       if (err instanceof Error && (err.name === 'TimeoutError' || /timeout/i.test(msg))) {
         throw new ShopIntelError(
           'TIMEOUT',
-          `Local Playwright navigation timed out after ${this.config.timeoutMs}ms.`,
+          buildLocalFailureGuidance(
+            `Local Playwright navigation timed out after ${this.config.timeoutMs}ms.`,
+          ),
         );
       }
       throw new ShopIntelError(
         'UPSTREAM_ERROR',
-        `Local Playwright error: ${redactSecrets(msg, this.config)}`,
+        buildLocalFailureGuidance(`Local Playwright error: ${redactSecrets(msg, this.config)}.`),
       );
     } finally {
       if (browser) {
@@ -193,21 +211,35 @@ export class LocalAdapter implements ExtractionAdapter {
 
   private async fetchWithLocalHttp(url: string): Promise<RawExtractionPayload> {
     const fetchImpl = resolveFetchImpl(this.deps.fetchImpl);
-    const res = await fetchWithTimeout(
-      fetchImpl,
-      url,
-      {
-        method: 'GET',
-        headers: DEFAULT_LOCAL_HEADERS,
-      },
-      this.config,
-      'Local HTTP',
-    );
+    let res: HttpResponseLike;
+    try {
+      res = await fetchWithTimeout(
+        fetchImpl,
+        url,
+        {
+          method: 'GET',
+          headers: DEFAULT_LOCAL_HEADERS,
+        },
+        this.config,
+        'Local HTTP',
+      );
+    } catch (err) {
+      if (err instanceof ShopIntelError) {
+        throw new ShopIntelError(
+          err.code,
+          buildLocalFailureGuidance(`${err.message}.`),
+          err.statusCode,
+        );
+      }
+      throw err;
+    }
 
-    if (res.status === 429 || res.status === 503) {
+    if (res.status === 403 || res.status === 429 || res.status === 503) {
       throw new ShopIntelError(
         'BLOCKED_OR_CAPTCHA',
-        buildBlockedGuidance(`Local fetch received HTTP ${res.status} (${res.statusText || 'rate limited'}).`),
+        buildBlockedGuidance(
+          `Amazon challenged or rate-limited this local request (HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''}).`,
+        ),
         res.status,
       );
     }
@@ -216,7 +248,9 @@ export class LocalAdapter implements ExtractionAdapter {
       const snippet = await safeReadErrorSnippet(res, this.config);
       throw new ShopIntelError(
         'UPSTREAM_ERROR',
-        `Local fetch failed with HTTP ${res.status}${snippet ? `: ${snippet}` : ''}`,
+        buildLocalFailureGuidance(
+          `Local fetch failed with HTTP ${res.status}${snippet ? `: ${snippet}` : ''}.`,
+        ),
         res.status,
       );
     }
@@ -225,7 +259,7 @@ export class LocalAdapter implements ExtractionAdapter {
     if (isBlockedOrCaptchaHtml(html)) {
       throw new ShopIntelError(
         'BLOCKED_OR_CAPTCHA',
-        buildBlockedGuidance('Storefront returned a CAPTCHA or Robot Check challenge page.'),
+        buildBlockedGuidance('Amazon returned a CAPTCHA or Robot Check challenge page in local mode.'),
       );
     }
 
@@ -244,7 +278,7 @@ export class LocalAdapter implements ExtractionAdapter {
           if (isBlockedOrCaptchaHtml(html)) {
             throw new ShopIntelError(
               'BLOCKED_OR_CAPTCHA',
-              buildBlockedGuidance('Storefront returned a CAPTCHA or Robot Check challenge page.'),
+              buildBlockedGuidance('Amazon returned a CAPTCHA or Robot Check challenge page in local mode.'),
             );
           }
           return {

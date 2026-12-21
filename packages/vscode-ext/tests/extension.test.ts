@@ -311,13 +311,18 @@ test('Webview saveConfig, clearSecret, testConnection, and secret-safe copyMcpCo
   assert.match(customJson, /\$\{SHOPINTEL_API_TOKEN\}/);
   assert.match(customJson, /https:\/\/relay\.example\.com\/scrape/);
 
-  // Clear secret and verify testConnection catches missing key
+  // Clear secret and verify testConnection catches missing key and links comparison guide
   await webview.send({ type: 'clearSecret', payload: { key: 'firecrawlApiKey' } });
   webview.posted.length = 0;
   await webview.send({ type: 'testConnection' });
   const missingKeyStatus = webview.posted.find((m) => m.type === 'statusMessage');
   assert.ok(missingKeyStatus && missingKeyStatus.type === 'statusMessage');
   assert.equal(missingKeyStatus.payload.level, 'error');
+  assert.ok(
+    missingKeyStatus.payload.text.includes(
+      'https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon',
+    ),
+  );
 });
 
 test('Webview runResearch executes specs/reviews/pricing/bsr via mocked HTTP and redacts secrets on errors', async () => {
@@ -416,7 +421,11 @@ test('Sidebar HTML enforces strict CSP, XSS-safe DOM rendering, onboarding links
     '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&#39;',
   );
 
-  // Onboarding links + verbatim disclosure
+  // Onboarding links + comparison guide + verbatim disclosure
+  assert.ok(
+    html.includes('href="https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon"'),
+    'Missing provider comparison guide link',
+  );
   for (const url of [
     'https://go.shopintel.dev/firecrawl',
     'https://go.shopintel.dev/brightdata',

@@ -1,5 +1,6 @@
 import {
   type AdapterDependencies,
+  BYOK_COMPARISON_GUIDE_URL,
   DEFAULT_BRIGHTDATA_ZONE,
   DEFAULT_REQUEST_DELAY_MS,
   getRedactedStatus,
@@ -349,7 +350,7 @@ export class ShopIntelSidebarProvider {
           type: 'statusMessage',
           payload: {
             level: 'error',
-            text: `Provider "${status.provider ?? 'firecrawl'}" is active, but no API key is stored in SecretStorage.`,
+            text: `Provider "${status.provider ?? 'firecrawl'}" is active, but no API key is stored in SecretStorage. Compare providers & setup: ${BYOK_COMPARISON_GUIDE_URL}`,
           },
         });
         return;
@@ -357,7 +358,7 @@ export class ShopIntelSidebarProvider {
 
       const summary =
         status.mode === 'local'
-          ? `Local BYOK mode ready (headless=${status.playwrightHeadless}, delay=${status.requestDelayMs}ms).`
+          ? `Local BYOK mode ready (headless=${status.playwrightHeadless}, delay=${status.requestDelayMs}ms). If you hit Amazon CAPTCHAs or need higher batch throughput, compare BYOK providers: ${BYOK_COMPARISON_GUIDE_URL}`
           : status.mode === 'custom'
             ? `Custom endpoint configured (${status.credentialsConfigured ? 'bearer token stored' : 'no bearer token'}).`
             : `Provider "${status.provider}" ready (credentials stored in SecretStorage).`;

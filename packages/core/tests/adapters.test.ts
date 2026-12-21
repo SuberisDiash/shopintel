@@ -8,6 +8,7 @@ import {
   LocalAdapter,
 } from '../dist/adapters/index.js';
 import {
+  BYOK_COMPARISON_GUIDE_URL,
   getRedactedStatus,
   loadConfigFromEnv,
   parseConfig,
@@ -180,24 +181,99 @@ test('LocalAdapter maps CAPTCHA, 429/503, and TimeoutError properly', async () =
     (err: unknown) =>
       err instanceof ShopIntelError &&
       err.code === 'BLOCKED_OR_CAPTCHA' &&
-      err.message.includes('SHOPINTEL_REQUEST_DELAY_MS'),
+      err.message.includes('SHOPINTEL_REQUEST_DELAY_MS') &&
+      err.message.includes(BYOK_COMPARISON_GUIDE_URL),
   );
 
-  const throttledAdapter = new LocalAdapter(
+  for (const status of [403, 429, 503] as const) {
+    const throttledAdapter = new LocalAdapter(
+      parseConfig({ mode: 'local', localEngine: 'fetch' }),
+      {
+        fetchImpl: async () => makeResponse('Blocked or throttled', { status }),
+      },
+    );
+    await assert.rejects(
+      () =>
+        throttledAdapter.extract({
+          url: 'https://www.amazon.com/dp/B09XS7JWHH',
+          asin: 'B09XS7JWHH',
+          marketplace: 'US',
+          task: 'specs',
+        }),
+      (err: unknown) =>
+        err instanceof ShopIntelError &&
+        err.code === 'BLOCKED_OR_CAPTCHA' &&
+        err.statusCode === status &&
+        err.message.includes(BYOK_COMPARISON_GUIDE_URL),
+    );
+  }
+
+  const http500Adapter = new LocalAdapter(
     parseConfig({ mode: 'local', localEngine: 'fetch' }),
     {
-      fetchImpl: async () => makeResponse('Too Many Requests', { status: 429 }),
+      fetchImpl: async () => makeResponse('Internal Server Error', { status: 500 }),
     },
   );
   await assert.rejects(
     () =>
-      throttledAdapter.extract({
+      http500Adapter.extract({
         url: 'https://www.amazon.com/dp/B09XS7JWHH',
         asin: 'B09XS7JWHH',
         marketplace: 'US',
         task: 'specs',
       }),
-    (err: unknown) => err instanceof ShopIntelError && err.code === 'BLOCKED_OR_CAPTCHA',
+    (err: unknown) =>
+      err instanceof ShopIntelError &&
+      err.code === 'UPSTREAM_ERROR' &&
+      err.message.includes(BYOK_COMPARISON_GUIDE_URL),
+  );
+
+  const pwCaptchaAdapter = new LocalAdapter(
+    parseConfig({ mode: 'local', localEngine: 'playwright' }),
+    {
+      playwrightRunner: {
+        async fetchHtml() {
+          return '<html><title>Robot Check</title><p>Sorry, we just need to make sure you\'re not a robot</p></html>';
+        },
+      },
+    },
+  );
+  await assert.rejects(
+    () =>
+      pwCaptchaAdapter.extract({
+        url: 'https://www.amazon.com/dp/B09XS7JWHH',
+        asin: 'B09XS7JWHH',
+        marketplace: 'US',
+        task: 'specs',
+      }),
+    (err: unknown) =>
+      err instanceof ShopIntelError &&
+      err.code === 'BLOCKED_OR_CAPTCHA' &&
+      err.message.includes(BYOK_COMPARISON_GUIDE_URL),
+  );
+
+  const pwFailAdapter = new LocalAdapter(
+    parseConfig({ mode: 'local', localEngine: 'playwright' }),
+    {
+      playwrightRunner: {
+        async fetchHtml() {
+          throw new Error('Browser context crashed');
+        },
+      },
+    },
+  );
+  await assert.rejects(
+    () =>
+      pwFailAdapter.extract({
+        url: 'https://www.amazon.com/dp/B09XS7JWHH',
+        asin: 'B09XS7JWHH',
+        marketplace: 'US',
+        task: 'specs',
+      }),
+    (err: unknown) =>
+      err instanceof ShopIntelError &&
+      err.code === 'UPSTREAM_ERROR' &&
+      err.message.includes(BYOK_COMPARISON_GUIDE_URL),
   );
 
   const timeoutAdapter = new LocalAdapter(
@@ -433,12 +509,40 @@ test('ShopIntelService handles sequential BSR batch resilience and redacted BYOK
 
   assert.equal(snapshot.items[1].asin, 'B000000002');
   assert.ok(snapshot.items[1].error?.includes('503'));
+  assert.ok(snapshot.items[1].error?.includes(BYOK_COMPARISON_GUIDE_URL));
 
   assert.equal(snapshot.items[2].asin, 'INVALID-ASIN');
   assert.ok(snapshot.items[2].error?.includes('Invalid target'));
 
   assert.equal(snapshot.items[3].asin, 'B000000003');
   assert.equal(snapshot.items[3].bsr[0].rank, 10);
+
+  // Batch limit (>20 ASINs) surfaces comparison guide hint
+  const tooManyAsins = Array.from({ length: 21 }, (_, idx) => `B0000000${String(idx).padStart(2, '0')}`);
+  await assert.rejects(
+    () => service.getBsrSnapshot(tooManyAsins, 'US'),
+    (err: unknown) =>
+      err instanceof ShopIntelError &&
+      err.code === 'INVALID_TARGET' &&
+      err.message.includes('20') &&
+      err.message.includes(BYOK_COMPARISON_GUIDE_URL),
+  );
+
+  // Local mode getByokStatus includes comparison guide when no BYOK provider key is configured
+  const localStatus = await service.getByokStatus();
+  assert.equal(localStatus.mode, 'local');
+  assert.ok(localStatus.guidance?.includes(BYOK_COMPARISON_GUIDE_URL));
+
+  // Configured provider mode omits local upgrade guidance (zero nag)
+  const configuredProviderStatus = getRedactedStatus(
+    parseConfig({
+      mode: 'provider',
+      provider: 'firecrawl',
+      firecrawlApiKey: 'fc-configured-123',
+    }),
+  );
+  assert.equal(configuredProviderStatus.credentialsConfigured, true);
+  assert.equal(configuredProviderStatus.guidance, undefined);
 
   // BYOK probe failure catches missing credentials and redacts secrets
   const unconfiguredService = new ShopIntelService(

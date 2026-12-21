@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import {
   type AdapterDependencies,
+  BYOK_COMPARISON_GUIDE_URL,
   type HttpResponseLike,
   runCli,
 } from '../dist/index.js';
@@ -96,7 +97,23 @@ test('CLI supports --help, --version, and non-crashing status across modes', asy
   assert.equal(helpRes.stderr, '');
   assert.ok(helpRes.stdout.includes('@shopintel/mcp-server'));
   assert.ok(helpRes.stdout.includes('shopintel specs'));
+  assert.ok(helpRes.stdout.includes(BYOK_COMPARISON_GUIDE_URL));
   assert.ok(!helpRes.stdout.includes('go.shopintel.dev'));
+
+  const localStatus = await invokeCli(['status'], {
+    env: { SHOPINTEL_MODE: 'local' },
+  });
+  assert.equal(localStatus.code, 0);
+  const parsedLocalStatus = JSON.parse(localStatus.stdout);
+  assert.equal(parsedLocalStatus.mode, 'local');
+  assert.ok(parsedLocalStatus.guidance.includes(BYOK_COMPARISON_GUIDE_URL));
+
+  const localMdStatus = await invokeCli(['status', '--format', 'markdown'], {
+    env: { SHOPINTEL_MODE: 'local' },
+  });
+  assert.equal(localMdStatus.code, 0);
+  assert.ok(localMdStatus.stdout.includes('**Guidance:**'));
+  assert.ok(localMdStatus.stdout.includes(BYOK_COMPARISON_GUIDE_URL));
 
   const versionRes = await invokeCli(['--version']);
   assert.equal(versionRes.code, 0);
@@ -140,6 +157,7 @@ test('CLI subcommands specs, reviews, pricing, and bsr output valid JSON and Mar
     adapterDeps,
   });
   assert.equal(specsJson.code, 0);
+  assert.ok(!specsJson.stdout.includes('shopintel.dev'));
   const specsData = JSON.parse(specsJson.stdout);
   assert.equal(specsData.title, 'CLI Test Espresso Grinder');
   assert.equal(specsData.brand, 'GrindLab');
@@ -150,7 +168,7 @@ test('CLI subcommands specs, reviews, pricing, and bsr output valid JSON and Mar
   );
   assert.equal(specsMd.code, 0);
   assert.ok(specsMd.stdout.includes('# CLI Test Espresso Grinder'));
-  assert.ok(!specsMd.stdout.includes('go.shopintel.dev'));
+  assert.ok(!specsMd.stdout.includes('shopintel.dev'));
 
   // reviews
   const reviewsJson = await invokeCli(
@@ -227,6 +245,21 @@ test('CLI handles invalid arguments and redacts secrets in error output', async 
   const unknownCmd = await invokeCli(['bogus']);
   assert.equal(unknownCmd.code, 1);
   assert.ok(unknownCmd.stderr.includes('Unknown command'));
+
+  // Local mode rate-limit (403/429) and batch-limit errors surface comparison guide on stderr
+  const rateLimitRes = await invokeCli(['specs', 'B09XS7JWHH'], {
+    adapterDeps: {
+      fetchImpl: async () => makeResponse('Forbidden', 403),
+    },
+  });
+  assert.equal(rateLimitRes.code, 1);
+  assert.ok(rateLimitRes.stderr.includes('BLOCKED_OR_CAPTCHA'));
+  assert.ok(rateLimitRes.stderr.includes(BYOK_COMPARISON_GUIDE_URL));
+
+  const twentyOneAsins = Array.from({ length: 21 }, (_, i) => `B0000000${String(i).padStart(2, '0')}`);
+  const batchLimitRes = await invokeCli(['bsr', ...twentyOneAsins]);
+  assert.equal(batchLimitRes.code, 1);
+  assert.ok(batchLimitRes.stderr.includes(BYOK_COMPARISON_GUIDE_URL));
 });
 
 test('CLI subprocess smoke tests work via node dist/cli.js', async () => {

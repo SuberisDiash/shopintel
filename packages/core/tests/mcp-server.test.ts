@@ -5,6 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import {
+  BYOK_COMPARISON_GUIDE_URL,
   type HttpResponseLike,
   SHOPINTEL_MCP_SERVER_NAME,
   SHOPINTEL_MCP_SERVER_VERSION,
@@ -153,13 +154,14 @@ test('MCP server registers metadata and all 5 tools with InMemoryTransport', asy
       'get_review_sentiment',
     ]);
 
-    // 1. get_product_specs
+    // 1. get_product_specs (normal successful response stays clean of upgrade hints)
     const specsRes = await client.callTool({
       name: 'get_product_specs',
       arguments: { asinOrUrl: 'B09XS7JWHH', marketplace: 'US' },
     });
     assert.notEqual(specsRes.isError, true);
     const specsText = getToolText(specsRes);
+    assert.ok(!specsText.includes('shopintel.dev'));
     const specsJson = JSON.parse(specsText);
     assert.equal(specsJson.asin, 'B09XS7JWHH');
     assert.equal(specsJson.title, 'Studio Reference Headphones');
@@ -167,28 +169,39 @@ test('MCP server registers metadata and all 5 tools with InMemoryTransport', asy
     assert.equal(specsJson.fulfillment, 'FBA');
     assert.equal((specsRes.structuredContent as Record<string, unknown>)?.asin, 'B09XS7JWHH');
 
-    // 2. get_review_sentiment (with pagination)
+    // 2. get_review_sentiment (with pagination — normal response stays clean)
     const reviewsRes = await client.callTool({
       name: 'get_review_sentiment',
       arguments: { asinOrUrl: 'B09XS7JWHH', marketplace: 'US', maxPages: 2 },
     });
     assert.notEqual(reviewsRes.isError, true);
-    const reviewsJson = JSON.parse(getToolText(reviewsRes));
+    const reviewsText = getToolText(reviewsRes);
+    assert.ok(!reviewsText.includes('shopintel.dev'));
+    const reviewsJson = JSON.parse(reviewsText);
     assert.equal(reviewsJson.averageRating, 4.7);
     assert.equal(reviewsJson.sampleReviews.length, 2);
 
-    // 3. get_live_pricing
+    // 3. get_live_pricing (normal response stays clean)
     const pricingRes = await client.callTool({
       name: 'get_live_pricing',
       arguments: { asinOrUrl: 'B09XS7JWHH', marketplace: 'US', zipCode: '10001' },
     });
     assert.notEqual(pricingRes.isError, true);
-    const pricingJson = JSON.parse(getToolText(pricingRes));
+    const pricingText = getToolText(pricingRes);
+    assert.ok(!pricingText.includes('shopintel.dev'));
+    const pricingJson = JSON.parse(pricingText);
     assert.equal(pricingJson.buyBoxPrice, 149);
     assert.equal(pricingJson.listPrice, 199);
     assert.deepEqual(pricingJson.coupon, { type: 'fixed', amount: 15 });
 
-    // 4. get_bsr_snapshot (array + partial failure resilience)
+    // 4. get_bsr_snapshot (clean batch has zero upgrade hints; friction item carries comparison guide)
+    const cleanBsrRes = await client.callTool({
+      name: 'get_bsr_snapshot',
+      arguments: { asinOrUrls: ['B09XS7JWHH'], marketplace: 'US' },
+    });
+    assert.notEqual(cleanBsrRes.isError, true);
+    assert.ok(!getToolText(cleanBsrRes).includes('shopintel.dev'));
+
     const bsrRes = await client.callTool({
       name: 'get_bsr_snapshot',
       arguments: { asinOrUrls: ['B09XS7JWHH', 'B000000002'], marketplace: 'US' },
@@ -198,8 +211,25 @@ test('MCP server registers metadata and all 5 tools with InMemoryTransport', asy
     assert.equal(bsrJson.items.length, 2);
     assert.equal(bsrJson.items[0].bsr[0].rank, 18);
     assert.ok(bsrJson.items[1].error.includes('503'));
+    assert.ok(bsrJson.items[1].error.includes(BYOK_COMPARISON_GUIDE_URL));
 
-    // 5. get_byok_status (with probe)
+    // 4b. get_bsr_snapshot batch limit (>20 ASINs via string and array) surfaces comparison guide
+    const twentyOneAsins = Array.from({ length: 21 }, (_, i) => `B0000000${String(i).padStart(2, '0')}`);
+    const batchStringErr = await client.callTool({
+      name: 'get_bsr_snapshot',
+      arguments: { asinOrUrls: twentyOneAsins.join(','), marketplace: 'US' },
+    });
+    assert.equal(batchStringErr.isError, true);
+    assert.ok(getToolText(batchStringErr).includes(BYOK_COMPARISON_GUIDE_URL));
+
+    const batchArrayErr = await client.callTool({
+      name: 'get_bsr_snapshot',
+      arguments: { asinOrUrls: twentyOneAsins, marketplace: 'US' },
+    });
+    assert.equal(batchArrayErr.isError, true);
+    assert.ok(getToolText(batchArrayErr).includes(BYOK_COMPARISON_GUIDE_URL));
+
+    // 5. get_byok_status (in local mode with no provider key, includes comparison guide)
     const statusRes = await client.callTool({
       name: 'get_byok_status',
       arguments: { probeAsinOrUrl: 'B09XS7JWHH' },
@@ -208,6 +238,7 @@ test('MCP server registers metadata and all 5 tools with InMemoryTransport', asy
     const statusJson = JSON.parse(getToolText(statusRes));
     assert.equal(statusJson.mode, 'local');
     assert.equal(statusJson.probe.asin, 'B09XS7JWHH');
+    assert.ok(typeof statusJson.guidance === 'string' && statusJson.guidance.includes(BYOK_COMPARISON_GUIDE_URL));
   } finally {
     await close();
   }
@@ -249,6 +280,38 @@ test('MCP server redacts secrets on tool errors and handles unconfigured get_byo
     assert.ok(invalidMsg.includes('INVALID_TARGET'));
   } finally {
     await closeErr();
+  }
+
+  // Local-mode friction (403, 429, CAPTCHA) surfaces comparison guide in MCP tool error
+  for (const scenario of [
+    { label: '403', res: makeResponse('Forbidden', 403) },
+    { label: '429', res: makeResponse('Too Many Requests', 429) },
+    {
+      label: 'CAPTCHA',
+      res: makeResponse('<html><title>Robot Check</title><p>Enter the characters you see below</p></html>', 200),
+    },
+  ]) {
+    const localBlockedService = new ShopIntelService(
+      parseConfig({ mode: 'local', localEngine: 'fetch', requestDelayMs: 0 }),
+      { fetchImpl: async () => scenario.res },
+    );
+    const { client: blockedClient, close: closeBlocked } =
+      await createConnectedClient(localBlockedService);
+    try {
+      const blockedRes = await blockedClient.callTool({
+        name: 'get_product_specs',
+        arguments: { asinOrUrl: 'B09XS7JWHH' },
+      });
+      assert.equal(blockedRes.isError, true, `Expected error for ${scenario.label}`);
+      const blockedText = getToolText(blockedRes);
+      assert.ok(blockedText.includes('BLOCKED_OR_CAPTCHA'), `Expected BLOCKED_OR_CAPTCHA for ${scenario.label}`);
+      assert.ok(
+        blockedText.includes(BYOK_COMPARISON_GUIDE_URL),
+        `Expected comparison guide URL for ${scenario.label}`,
+      );
+    } finally {
+      await closeBlocked();
+    }
   }
 
   // Unconfigured provider must not crash get_byok_status

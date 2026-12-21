@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { redactSecrets } from './config.js';
+import { BYOK_COMPARISON_GUIDE_URL, redactSecrets } from './config.js';
 import { ShopIntelService } from './service.js';
 import { ShopIntelError } from './types.js';
 
@@ -127,10 +127,20 @@ export function createShopIntelMcpServer(
       description:
         'Capture Best Sellers Rank (BSR) category snapshots sequentially for 1 to 20 ASINs or URLs, capturing per-item errors without failing the entire batch.',
       inputSchema: {
-        asinOrUrls: z.union([
-          z.string().min(1),
-          z.array(z.string().min(1)).min(1).max(20),
-        ]),
+        asinOrUrls: z.union(
+          [
+            z.string().min(1),
+            z.array(z.string().min(1)).min(1).max(20),
+          ],
+          {
+            error: (issue) => {
+              if (Array.isArray(issue.input) && issue.input.length > 20) {
+                return `A maximum of 20 ASINs/URLs per BSR snapshot batch is supported (received ${issue.input.length}). Split into smaller batches or plug in your own BYOK key (Firecrawl, Bright Data, or Apify) for higher throughput—compare providers & setup: ${BYOK_COMPARISON_GUIDE_URL}`;
+              }
+              return undefined;
+            },
+          },
+        ),
         marketplace: z.string().default('US'),
       },
     },

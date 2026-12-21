@@ -3,7 +3,7 @@ import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type Readable, type Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { loadConfigFromEnv, redactSecrets } from './config.js';
+import { BYOK_COMPARISON_GUIDE_URL, loadConfigFromEnv, redactSecrets } from './config.js';
 import {
   SHOPINTEL_MCP_SERVER_NAME,
   SHOPINTEL_MCP_SERVER_VERSION,
@@ -65,6 +65,10 @@ Environment:
   SHOPINTEL_PLAYWRIGHT_HEADLESS  true (default) or false
   SHOPINTEL_REQUEST_DELAY_MS     Local inter-request delay in ms (default: 2000)
   SHOPINTEL_DEBUG                Set to 1 to emit MCP stdio diagnostics on stderr
+
+Scaling Beyond Local Mode (Strict BYOK):
+  Compare Firecrawl vs. Bright Data vs. Apify & setup guide:
+  ${BYOK_COMPARISON_GUIDE_URL}
 `;
 
 function buildFallbackSecretConfig(
@@ -295,6 +299,9 @@ function formatStatusMarkdown(res: ByokStatusResult): string {
   ];
   if (res.brightdataZone && res.provider === 'brightdata') {
     lines.push(`- **Bright Data Zone:** ${res.brightdataZone}`);
+  }
+  if (res.guidance) {
+    lines.push(`- **Guidance:** ${res.guidance}`);
   }
   if (res.probe) {
     lines.push('', '## Probe');
