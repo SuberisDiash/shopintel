@@ -2,6 +2,9 @@
 
 [![SuberisDiash/shopintel MCP server](https://glama.ai/mcp/servers/SuberisDiash/shopintel/badges/score.svg)](https://glama.ai/mcp/servers/SuberisDiash/shopintel)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/suberisdiash/shopintel)
+[![Live on Product Hunt](https://img.shields.io/badge/Product%20Hunt-Live%20Today-DA552F?style=for-the-badge&logo=producthunt&logoColor=white)](https://www.producthunt.com/posts/shopintel)
+
+> **🚀 ShopIntel is live on Product Hunt today!** Check out the launch, leave feedback, and join the maker Q&A: https://www.producthunt.com/posts/shopintel
 
 Open-source TypeScript MCP server (`@shopintel/mcp-server`), CLI (`shopintel`), and VS Code / Open VSX extension for **ShopIntel** ([shopintel.dev](https://shopintel.dev)) — bringing live Amazon & e-commerce product specs, review sentiment, pricing, and Best Sellers Rank (BSR) snapshots directly into **Cursor**, **Claude** (Desktop & Code), **VS Code**, **Windsurf**, **Cline / Roo Code**, **Zed**, **Orca**, and **JetBrains IDEs**.
 
