@@ -58,7 +58,9 @@ function readSettings(vscodeApi: VscodeApiLike): ExtensionSettings {
     mode: cfg.get<ShopIntelMode>('mode', 'local'),
     provider: cfg.get<ShopIntelProvider>('provider', 'firecrawl'),
     customEndpoint: cfg.get<string>('customEndpoint', ''),
-    brightdataZone: cfg.get<string>('brightdataZone', 'shopintel_unlocker'),
+    brightdataZone: cfg.get<string>('brightdataZone', ''),
+    apifyMaxTotalChargeUsd: cfg.get<number>('apifyMaxTotalChargeUsd', 0),
+    apifyMemoryMb: cfg.get<number>('apifyMemoryMb', 0),
     playwrightHeadless: cfg.get<boolean>('playwrightHeadless', true),
     requestDelayMs: cfg.get<number>('requestDelayMs', 2000),
   };

@@ -1,7 +1,6 @@
 import {
   type AdapterDependencies,
   BYOK_COMPARISON_GUIDE_URL,
-  DEFAULT_BRIGHTDATA_ZONE,
   DEFAULT_REQUEST_DELAY_MS,
   getRedactedStatus,
   parseConfig,
@@ -38,6 +37,8 @@ export interface ExtensionSettings {
   provider: ShopIntelProvider;
   customEndpoint: string;
   brightdataZone: string;
+  apifyMaxTotalChargeUsd?: number;
+  apifyMemoryMb?: number;
   playwrightHeadless: boolean;
   requestDelayMs: number;
 }
@@ -76,6 +77,15 @@ export function buildShopIntelConfig(
   settings: ExtensionSettings,
   secrets: SecretValueMap,
 ): ShopIntelConfig {
+  const maxCharge =
+    typeof settings.apifyMaxTotalChargeUsd === 'number' && settings.apifyMaxTotalChargeUsd > 0
+      ? settings.apifyMaxTotalChargeUsd
+      : undefined;
+  const memoryMb =
+    typeof settings.apifyMemoryMb === 'number' && settings.apifyMemoryMb > 0
+      ? Math.floor(settings.apifyMemoryMb)
+      : undefined;
+
   return parseConfig({
     mode: settings.mode,
     provider: settings.provider,
@@ -83,8 +93,10 @@ export function buildShopIntelConfig(
     customToken: secrets.customToken,
     firecrawlApiKey: secrets.firecrawlApiKey,
     brightdataApiToken: secrets.brightdataApiToken,
-    brightdataZone: settings.brightdataZone || DEFAULT_BRIGHTDATA_ZONE,
+    brightdataZone: settings.brightdataZone.trim() || undefined,
     apifyToken: secrets.apifyToken,
+    apifyMaxTotalChargeUsd: maxCharge,
+    apifyMemoryMb: memoryMb,
     playwrightHeadless: settings.playwrightHeadless,
     requestDelayMs: settings.requestDelayMs,
   });
@@ -112,9 +124,20 @@ export function buildMcpClientConfigJson(
       env.FIRECRAWL_API_KEY = '${FIRECRAWL_API_KEY}';
     } else if (provider === 'brightdata') {
       env.BRIGHTDATA_API_TOKEN = '${BRIGHTDATA_API_TOKEN}';
-      env.BRIGHTDATA_ZONE = settings.brightdataZone.trim() || DEFAULT_BRIGHTDATA_ZONE;
+      if (settings.brightdataZone.trim()) {
+        env.BRIGHTDATA_ZONE = settings.brightdataZone.trim();
+      }
     } else if (provider === 'apify') {
       env.APIFY_TOKEN = '${APIFY_TOKEN}';
+      if (
+        typeof settings.apifyMaxTotalChargeUsd === 'number' &&
+        settings.apifyMaxTotalChargeUsd > 0
+      ) {
+        env.APIFY_MAX_TOTAL_CHARGE_USD = String(settings.apifyMaxTotalChargeUsd);
+      }
+      if (typeof settings.apifyMemoryMb === 'number' && settings.apifyMemoryMb > 0) {
+        env.APIFY_MEMORY_MB = String(Math.floor(settings.apifyMemoryMb));
+      }
     }
   }
 
@@ -195,7 +218,9 @@ export class ShopIntelSidebarProvider {
       status,
       config: {
         customEndpoint: settings.customEndpoint,
-        brightdataZone: settings.brightdataZone || DEFAULT_BRIGHTDATA_ZONE,
+        brightdataZone: settings.brightdataZone ?? '',
+        apifyMaxTotalChargeUsd: settings.apifyMaxTotalChargeUsd ?? 0,
+        apifyMemoryMb: settings.apifyMemoryMb ?? 0,
       },
       secretFlags,
     };
@@ -256,11 +281,22 @@ export class ShopIntelSidebarProvider {
         validateCustomEndpointUrl(endpoint);
       }
 
+      const rawMaxCharge =
+        typeof payload.apifyMaxTotalChargeUsd === 'number' && payload.apifyMaxTotalChargeUsd > 0
+          ? payload.apifyMaxTotalChargeUsd
+          : undefined;
+      const rawMemoryMb =
+        typeof payload.apifyMemoryMb === 'number' && payload.apifyMemoryMb > 0
+          ? Math.floor(payload.apifyMemoryMb)
+          : undefined;
+
       const candidateConfig = parseConfig({
         mode: payload.mode,
         provider: payload.provider,
         customEndpoint: endpoint,
-        brightdataZone: payload.brightdataZone ?? DEFAULT_BRIGHTDATA_ZONE,
+        brightdataZone: (payload.brightdataZone ?? '').trim() || undefined,
+        apifyMaxTotalChargeUsd: rawMaxCharge,
+        apifyMemoryMb: rawMemoryMb,
         playwrightHeadless: payload.playwrightHeadless,
         requestDelayMs: payload.requestDelayMs ?? DEFAULT_REQUEST_DELAY_MS,
       });
@@ -269,7 +305,9 @@ export class ShopIntelSidebarProvider {
         mode: candidateConfig.mode,
         provider: candidateConfig.provider ?? 'firecrawl',
         customEndpoint: candidateConfig.customEndpoint ?? '',
-        brightdataZone: candidateConfig.brightdataZone,
+        brightdataZone: candidateConfig.brightdataZone ?? '',
+        apifyMaxTotalChargeUsd: candidateConfig.apifyMaxTotalChargeUsd ?? 0,
+        apifyMemoryMb: candidateConfig.apifyMemoryMb ?? 0,
         playwrightHeadless: candidateConfig.playwrightHeadless,
         requestDelayMs: candidateConfig.requestDelayMs,
       });

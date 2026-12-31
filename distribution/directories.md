@@ -1,12 +1,12 @@
 # ShopIntel Web Directory & Registry Submission Package
 
-Canonical metadata for submitting **ShopIntel** (`@shopintel/mcp-server` v0.1.2 / Official MCP Registry ID `io.github.SuberisDiash/shopintel`) across MCP web directories.
+Canonical metadata for submitting **ShopIntel** (`@shopintel/mcp-server` v0.1.3 / Official MCP Registry ID `io.github.SuberisDiash/shopintel`) across MCP web directories.
 
 ## Shared Canonical Metadata
 
 - **Display Name:** `ShopIntel`
 - **MCP Registry Name:** `io.github.SuberisDiash/shopintel`
-- **npm Package:** `@shopintel/mcp-server` (`0.1.2`)
+- **npm Package:** `@shopintel/mcp-server` (`0.1.3`)
 - **Repository URL:** `https://github.com/SuberisDiash/shopintel`
 - **Homepage / Docs URL:** `https://shopintel.dev` (`https://shopintel.dev/docs.html`, `https://shopintel.dev/quick-start.html`)
 - **License:** `MIT`

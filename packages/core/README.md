@@ -21,7 +21,9 @@ Local-first, Strict BYOK Amazon and e-commerce product & competitor research MCP
 - `get_bsr_snapshot` — Best Sellers Rank (BSR) category & subcategory positions
 - `get_byok_status` — Active BYOK mode, provider, and credential readiness (secret-safe)
 
-## Quick Start
+## Quick Start (Zero-Key Local or 1-Env-Var BYOK)
+
+Paste **just ONE API key** (`BRIGHTDATA_API_KEY`, `APIFY_API_TOKEN`, or `FIRECRAWL_API_KEY`)—no `SHOPINTEL_MODE` or `SHOPINTEL_PROVIDER` required—or omit keys for zero-key `local` mode:
 
 ```json
 {
@@ -30,8 +32,7 @@ Local-first, Strict BYOK Amazon and e-commerce product & competitor research MCP
       "command": "npx",
       "args": ["-y", "@shopintel/mcp-server"],
       "env": {
-        "SHOPINTEL_MODE": "local",
-        "SHOPINTEL_PLAYWRIGHT_HEADLESS": "true"
+        "BRIGHTDATA_API_KEY": "${env:BRIGHTDATA_API_KEY}"
       }
     }
   }
@@ -40,12 +41,12 @@ Local-first, Strict BYOK Amazon and e-commerce product & competitor research MCP
 
 ### Scaling Beyond Local Mode (Strict BYOK)
 
-1. **Local fallback (`SHOPINTEL_MODE=local`)** — Zero API keys required (Playwright or `fetch`).
-2. **Custom endpoint (`SHOPINTEL_MODE=custom`)** — Point `SHOPINTEL_API_ENDPOINT` to your own scraping gateway or proxy.
-3. **Managed BYOK provider (`SHOPINTEL_MODE=provider`)** — Plug in your own API key from:
-   - [Firecrawl](https://go.shopintel.dev/firecrawl) (`FIRECRAWL_API_KEY`)
-   - [Bright Data](https://go.shopintel.dev/brightdata) (`BRIGHTDATA_API_TOKEN`, `BRIGHTDATA_ZONE`)
-   - [Apify](https://go.shopintel.dev/apify) (`APIFY_TOKEN`)
+1. **Local fallback (`SHOPINTEL_MODE=local`, default when no keys set)** — Zero API keys required (Playwright or `fetch`). Explicit `SHOPINTEL_MODE=local` always overrides keys in your shell.
+2. **Custom endpoint (`SHOPINTEL_API_ENDPOINT`)** — Auto-enables `custom` mode pointing to your own scraping gateway or proxy.
+3. **Managed BYOK provider (1-key auto-detection)** — Plug in your own API key from:
+   - [Bright Data](https://go.shopintel.dev/brightdata) (`BRIGHTDATA_API_KEY` or `BRIGHTDATA_API_TOKEN`; no-card Datasets v3 by default, optional `BRIGHTDATA_ZONE` for Web Unlocker)
+   - [Apify](https://go.shopintel.dev/apify) (`APIFY_API_TOKEN` or `APIFY_TOKEN`; default Actor `junglee~Amazon-crawler`, optional `APIFY_MAX_TOTAL_CHARGE_USD` / `APIFY_MEMORY_MB`)
+   - [Firecrawl](https://go.shopintel.dev/firecrawl) (`FIRECRAWL_API_KEY`; v2 `rawHtml` + `markdown`)
    - [Railway](https://go.shopintel.dev/railway) (optional self-hosted custom endpoint)
 
 Compare providers & setup: **[Firecrawl vs. Bright Data vs. Apify for Amazon Research](https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon)**.

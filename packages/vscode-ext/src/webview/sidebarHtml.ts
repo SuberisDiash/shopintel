@@ -324,8 +324,8 @@ export function renderSidebarHtml(options: SidebarHtmlOptions = {}): string {
       </div>
 
       <div class="field">
-        <label for="cfg-brightdata-zone">Bright Data Zone</label>
-        <input id="cfg-brightdata-zone" type="text" placeholder="shopintel_unlocker">
+        <label for="cfg-brightdata-zone">Bright Data Zone (optional — leave blank for no-card Datasets API)</label>
+        <input id="cfg-brightdata-zone" type="text" placeholder="Leave blank for Datasets v3, or enter Web Unlocker zone">
       </div>
 
       <div class="field">
@@ -336,6 +336,17 @@ export function renderSidebarHtml(options: SidebarHtmlOptions = {}): string {
         <div class="row row-tight">
           <input id="secret-apify" type="password" autocomplete="off" placeholder="apify_api_...">
           <button type="button" class="secondary btn-shrink clear-secret-btn" data-secret-key="apifyToken">Clear</button>
+        </div>
+      </div>
+
+      <div class="row field">
+        <div>
+          <label for="cfg-apify-max-charge">Apify Max Charge USD (optional)</label>
+          <input id="cfg-apify-max-charge" type="number" min="0" step="0.01" placeholder="e.g. 0.05">
+        </div>
+        <div>
+          <label for="cfg-apify-memory-mb">Apify Memory MB (optional)</label>
+          <input id="cfg-apify-memory-mb" type="number" min="0" step="128" placeholder="e.g. 1024">
         </div>
       </div>
     </div>
@@ -399,6 +410,8 @@ export function renderSidebarHtml(options: SidebarHtmlOptions = {}): string {
         providerSecretsSection: document.getElementById('provider-secrets-section'),
         cfgCustomEndpoint: document.getElementById('cfg-custom-endpoint'),
         cfgBrightdataZone: document.getElementById('cfg-brightdata-zone'),
+        cfgApifyMaxCharge: document.getElementById('cfg-apify-max-charge'),
+        cfgApifyMemoryMb: document.getElementById('cfg-apify-memory-mb'),
         cfgDelay: document.getElementById('cfg-delay'),
         cfgHeadless: document.getElementById('cfg-headless'),
         secretCustomToken: document.getElementById('secret-custom-token'),
@@ -483,7 +496,15 @@ export function renderSidebarHtml(options: SidebarHtmlOptions = {}): string {
           el.cfgProvider.value = status.provider;
         }
         el.cfgCustomEndpoint.value = (state.config && state.config.customEndpoint) || '';
-        el.cfgBrightdataZone.value = (state.config && state.config.brightdataZone) || 'shopintel_unlocker';
+        el.cfgBrightdataZone.value = (state.config && state.config.brightdataZone) || '';
+        el.cfgApifyMaxCharge.value =
+          state.config && state.config.apifyMaxTotalChargeUsd > 0
+            ? String(state.config.apifyMaxTotalChargeUsd)
+            : '';
+        el.cfgApifyMemoryMb.value =
+          state.config && state.config.apifyMemoryMb > 0
+            ? String(state.config.apifyMemoryMb)
+            : '';
         el.cfgHeadless.checked = Boolean(status.playwrightHeadless);
         el.cfgDelay.value = String(typeof status.requestDelayMs === 'number' ? status.requestDelayMs : 2000);
 
@@ -524,13 +545,26 @@ export function renderSidebarHtml(options: SidebarHtmlOptions = {}): string {
         if (el.secretApify.value.trim()) secrets.apifyToken = el.secretApify.value.trim();
         if (el.secretCustomToken.value.trim()) secrets.customToken = el.secretCustomToken.value.trim();
 
+        const maxChargeParsed = Number(el.cfgApifyMaxCharge.value);
+        const apifyMaxTotalChargeUsd =
+          el.cfgApifyMaxCharge.value.trim() !== '' && Number.isFinite(maxChargeParsed) && maxChargeParsed > 0
+            ? maxChargeParsed
+            : 0;
+        const memoryParsed = Number(el.cfgApifyMemoryMb.value);
+        const apifyMemoryMb =
+          el.cfgApifyMemoryMb.value.trim() !== '' && Number.isFinite(memoryParsed) && memoryParsed > 0
+            ? Math.floor(memoryParsed)
+            : 0;
+
         vscode.postMessage({
           type: 'saveConfig',
           payload: {
             mode: el.cfgMode.value,
             provider: el.cfgProvider.value,
             customEndpoint: el.cfgCustomEndpoint.value.trim(),
-            brightdataZone: el.cfgBrightdataZone.value.trim() || 'shopintel_unlocker',
+            brightdataZone: el.cfgBrightdataZone.value.trim(),
+            apifyMaxTotalChargeUsd: apifyMaxTotalChargeUsd,
+            apifyMemoryMb: apifyMemoryMb,
             playwrightHeadless: Boolean(el.cfgHeadless.checked),
             requestDelayMs: requestDelayMs,
             secrets: secrets,

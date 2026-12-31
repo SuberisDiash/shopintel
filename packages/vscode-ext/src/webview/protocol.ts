@@ -13,6 +13,8 @@ export interface SaveConfigPayload {
   provider?: ShopIntelProvider;
   customEndpoint?: string;
   brightdataZone?: string;
+  apifyMaxTotalChargeUsd?: number;
+  apifyMemoryMb?: number;
   playwrightHeadless: boolean;
   requestDelayMs: number;
   secrets?: SecretValueMap;
@@ -45,6 +47,8 @@ export interface SidebarStatePayload {
   config: {
     customEndpoint: string;
     brightdataZone: string;
+    apifyMaxTotalChargeUsd?: number;
+    apifyMemoryMb?: number;
   };
   secretFlags: SecretFlags;
 }

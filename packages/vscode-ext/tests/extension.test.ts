@@ -113,7 +113,9 @@ function createMockHost(options?: {
     mode: 'local',
     provider: 'firecrawl',
     customEndpoint: '',
-    brightdataZone: 'shopintel_unlocker',
+    brightdataZone: '',
+    apifyMaxTotalChargeUsd: 0,
+    apifyMemoryMb: 0,
     playwrightHeadless: true,
     requestDelayMs: 0,
     ...options?.initialSettings,
@@ -286,7 +288,16 @@ test('Webview saveConfig, clearSecret, testConnection, and secret-safe copyMcpCo
   assert.equal(vscodeParsed.servers.shopintel.type, 'stdio');
   assert.equal(vscodeParsed.servers.shopintel.env.FIRECRAWL_API_KEY, '${FIRECRAWL_API_KEY}');
 
-  // Check Bright Data, Apify, and Custom placeholders
+  // Check Bright Data (omits BRIGHTDATA_ZONE when blank, emits when set), Apify (with optional guardrails), and Custom placeholders
+  const bdDatasetsJson = buildMcpClientConfigJson('claude', {
+    ...settings,
+    mode: 'provider',
+    provider: 'brightdata',
+    brightdataZone: '',
+  });
+  assert.match(bdDatasetsJson, /\$\{BRIGHTDATA_API_TOKEN\}/);
+  assert.equal(bdDatasetsJson.includes('BRIGHTDATA_ZONE'), false);
+
   const bdJson = buildMcpClientConfigJson('claude', {
     ...settings,
     mode: 'provider',
@@ -300,8 +311,12 @@ test('Webview saveConfig, clearSecret, testConnection, and secret-safe copyMcpCo
     ...settings,
     mode: 'provider',
     provider: 'apify',
+    apifyMaxTotalChargeUsd: 0.05,
+    apifyMemoryMb: 1024,
   });
   assert.match(apifyJson, /\$\{APIFY_TOKEN\}/);
+  assert.match(apifyJson, /"APIFY_MAX_TOTAL_CHARGE_USD": "0\.05"/);
+  assert.match(apifyJson, /"APIFY_MEMORY_MB": "1024"/);
 
   const customJson = buildMcpClientConfigJson('cursor', {
     ...settings,
@@ -334,7 +349,7 @@ test('Webview runResearch executes specs/reviews/pricing/bsr via mocked HTTP and
     },
     fetchImpl: async (input, init) => {
       const url = String(input);
-      assert.equal(url, 'https://api.firecrawl.dev/v1/scrape');
+      assert.equal(url, 'https://api.firecrawl.dev/v2/scrape');
       const auth = (init?.headers as Record<string, string>)?.Authorization;
       assert.equal(auth, 'Bearer fc-super-secret-token');
       return makeMockResponse({

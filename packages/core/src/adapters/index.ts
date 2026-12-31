@@ -12,9 +12,16 @@ import { LocalAdapter } from './local.js';
 
 export * from './base.js';
 export { ApifyAdapter } from './apify.js';
-export { BrightDataAdapter } from './brightdata.js';
+export {
+  BRIGHTDATA_DATASETS_BASE_URL,
+  BRIGHTDATA_REQUEST_URL,
+  BrightDataAdapter,
+  DEFAULT_BRIGHTDATA_AMAZON_DATASET_ID,
+  DEFAULT_BRIGHTDATA_FETCH_DATASET_ID,
+  isAmazonProductUrl,
+} from './brightdata.js';
 export { CustomAdapter } from './custom.js';
-export { FirecrawlAdapter } from './firecrawl.js';
+export { FIRECRAWL_SCRAPE_URL, FirecrawlAdapter } from './firecrawl.js';
 export { LocalAdapter, isBlockedOrCaptchaHtml } from './local.js';
 
 export function createAdapter(

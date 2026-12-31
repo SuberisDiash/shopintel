@@ -2,17 +2,23 @@ export type ShopIntelMode = 'local' | 'custom' | 'provider';
 export type ShopIntelProvider = 'firecrawl' | 'brightdata' | 'apify';
 export type ExtractionTask = 'specs' | 'reviews' | 'pricing' | 'bsr';
 export type LocalEngine = 'auto' | 'playwright' | 'fetch';
+export type BrightDataApiMode = 'auto' | 'datasets' | 'unlocker';
 
 export interface ShopIntelConfig {
   mode: ShopIntelMode;
   provider?: ShopIntelProvider;
+  autoDetected?: boolean;
   customEndpoint?: string;
   customToken?: string;
   firecrawlApiKey?: string;
   brightdataApiToken?: string;
-  brightdataZone: string;
+  brightdataZone?: string;
+  brightdataApiMode?: BrightDataApiMode;
+  brightdataDatasetId?: string;
   apifyToken?: string;
   apifyActorId?: string;
+  apifyMaxTotalChargeUsd?: number;
+  apifyMemoryMb?: number;
   playwrightHeadless: boolean;
   requestDelayMs: number;
   timeoutMs: number;
@@ -41,11 +47,16 @@ export class ShopIntelError extends Error {
 export interface RedactedShopIntelStatus {
   mode: ShopIntelMode;
   provider?: ShopIntelProvider;
+  autoDetected?: boolean;
   endpointConfigured: boolean;
   credentialsConfigured: boolean;
   brightdataZone?: string;
+  brightdataApiMode?: 'datasets' | 'unlocker';
+  apifyMaxTotalChargeUsd?: number;
+  apifyMemoryMb?: number;
   playwrightHeadless: boolean;
   requestDelayMs: number;
+  timeoutMs?: number;
   guidance?: string;
 }
 

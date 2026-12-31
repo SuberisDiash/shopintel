@@ -9,7 +9,7 @@ import {
 } from '../types.js';
 import { fetchWithTimeout, resolveFetchImpl, safeReadErrorSnippet } from './base.js';
 
-export const FIRECRAWL_SCRAPE_URL = 'https://api.firecrawl.dev/v1/scrape';
+export const FIRECRAWL_SCRAPE_URL = 'https://api.firecrawl.dev/v2/scrape';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -43,7 +43,7 @@ export class FirecrawlAdapter implements ExtractionAdapter {
         },
         body: JSON.stringify({
           url: request.url,
-          formats: ['html', 'markdown'],
+          formats: ['rawHtml', 'markdown'],
         }),
       },
       this.config,

@@ -25,13 +25,35 @@ export class ApifyAdapter implements ExtractionAdapter {
     if (!this.config.apifyToken) {
       throw new ShopIntelError(
         'MISSING_CREDENTIALS',
-        'APIFY_TOKEN is required when SHOPINTEL_PROVIDER=apify.',
+        'APIFY_TOKEN (or APIFY_API_TOKEN) is required when SHOPINTEL_PROVIDER=apify.',
       );
     }
 
     const actorId = this.config.apifyActorId || DEFAULT_APIFY_ACTOR_ID;
-    const endpoint = `https://api.apify.com/v2/acts/${encodeURIComponent(actorId)}/run-sync-get-dataset-items`;
+    const params = new URLSearchParams();
+    params.set('timeout', String(Math.ceil(this.config.timeoutMs / 1000)));
+    if (this.config.apifyMaxTotalChargeUsd !== undefined) {
+      params.set('maxTotalChargeUsd', String(this.config.apifyMaxTotalChargeUsd));
+    }
+    if (this.config.apifyMemoryMb !== undefined) {
+      params.set('memory', String(this.config.apifyMemoryMb));
+    }
+
+    const endpoint = `https://api.apify.com/v2/acts/${encodeURIComponent(actorId)}/run-sync-get-dataset-items?${params.toString()}`;
     const fetchImpl = resolveFetchImpl(this.deps.fetchImpl);
+
+    const isDefaultAmazonCrawler =
+      actorId.toLowerCase() === DEFAULT_APIFY_ACTOR_ID.toLowerCase();
+    const requestPayload = isDefaultAmazonCrawler
+      ? {
+          categoryOrProductUrls: [{ url: request.url }],
+          maxItemsPerStartUrl: 1,
+        }
+      : {
+          urls: [{ url: request.url }],
+          asins: [request.asin],
+          marketplace: request.marketplace,
+        };
 
     const res = await fetchWithTimeout(
       fetchImpl,
@@ -42,11 +64,7 @@ export class ApifyAdapter implements ExtractionAdapter {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.config.apifyToken}`,
         },
-        body: JSON.stringify({
-          urls: [{ url: request.url }],
-          asins: [request.asin],
-          marketplace: request.marketplace,
-        }),
+        body: JSON.stringify(requestPayload),
       },
       this.config,
       'Apify',

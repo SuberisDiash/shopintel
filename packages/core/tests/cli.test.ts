@@ -117,7 +117,7 @@ test('CLI supports --help, --version, and non-crashing status across modes', asy
 
   const versionRes = await invokeCli(['--version']);
   assert.equal(versionRes.code, 0);
-  assert.ok(versionRes.stdout.includes('0.1.2'));
+  assert.ok(versionRes.stdout.includes('0.1.3'));
 
   // Missing provider credentials should NOT crash status
   const providerStatus = await invokeCli(['status'], {

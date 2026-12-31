@@ -50,15 +50,13 @@ config:
     properties:
       mode:
         type: string
-        description: "Strict BYOK mode: local (zero API keys), custom, or provider."
-        default: local
+        description: "Strict BYOK mode: local, custom, or provider (auto-detected from API keys when unset)."
       provider:
         type: string
-        description: "Managed BYOK provider when mode is provider: firecrawl, brightdata, or apify."
+        description: "Managed BYOK provider override: brightdata, apify, or firecrawl (auto-detected when unset)."
       api_endpoint:
         type: string
         description: "HTTPS custom relay endpoint URL (or http://localhost) when mode is custom."
       brightdata_zone:
         type: string
-        description: "Bright Data Web Unlocker or proxy zone name (used when provider is brightdata)."
-        default: shopintel_unlocker
+        description: "Optional Bright Data Web Unlocker zone name. Leave blank to use no-card Bright Data Datasets API."

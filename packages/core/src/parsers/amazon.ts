@@ -283,7 +283,11 @@ function parseFulfillment(
     const seller =
       typeof structured.seller === 'string' && structured.seller.trim()
         ? structured.seller.trim()
-        : undefined;
+        : isPlainObject(structured.seller) &&
+            typeof structured.seller.name === 'string' &&
+            structured.seller.name.trim()
+          ? structured.seller.name.trim()
+          : undefined;
     if (
       rawFulfillment === 'FBA' ||
       rawFulfillment === 'FBM' ||
@@ -293,6 +297,9 @@ function parseFulfillment(
         fulfillment: rawFulfillment === 'AMAZON' ? 'Amazon' : rawFulfillment,
         seller,
       };
+    }
+    if (seller && /^amazon(?:\.[a-z.]+)?$/i.test(seller)) {
+      return { fulfillment: 'Amazon', seller };
     }
   }
 
@@ -401,6 +408,22 @@ export function parseProductSpecs(
       }
     }
   }
+  if (
+    structured &&
+    typeof structured.thumbnailImage === 'string' &&
+    structured.thumbnailImage.trim() &&
+    !('Image URL' in specs)
+  ) {
+    specs['Image URL'] = structured.thumbnailImage.trim();
+  }
+  if (
+    structured &&
+    typeof structured.description === 'string' &&
+    structured.description.trim() &&
+    !('Description' in specs)
+  ) {
+    specs['Description'] = structured.description.trim();
+  }
 
   let brand = '';
   if (structured && typeof structured.brand === 'string') {
@@ -432,6 +455,11 @@ export function parseProductSpecs(
   } else if (structured && Array.isArray(structured.breadCrumbs)) {
     for (const c of structured.breadCrumbs) {
       if (typeof c === 'string' && c.trim()) categoryPath.push(c.trim());
+    }
+  } else if (structured && typeof structured.breadCrumbs === 'string' && structured.breadCrumbs.trim()) {
+    for (const part of structured.breadCrumbs.split(/[>›]/)) {
+      const cleaned = part.trim();
+      if (cleaned) categoryPath.push(cleaned);
     }
   }
   if (categoryPath.length === 0 && html) {
@@ -843,7 +871,13 @@ export function parseLivePricing(
   let inStock = true;
   if (structured && typeof structured.inStock === 'boolean') {
     inStock = structured.inStock;
-    if (typeof structured.stockText === 'string') stockText = structured.stockText.trim();
+    if (typeof structured.stockText === 'string' && structured.stockText.trim()) {
+      stockText = structured.stockText.trim();
+    } else if (typeof structured.inStockText === 'string' && structured.inStockText.trim()) {
+      stockText = structured.inStockText.trim();
+    } else if (typeof structured.availability === 'string' && structured.availability.trim()) {
+      stockText = structured.availability.trim();
+    }
   } else if (html) {
     const availEl = extractElementById(html, 'availability');
     if (availEl) {
@@ -877,9 +911,12 @@ export function parseLivePricing(
     }
   }
 
+  const rawStructuredCurrency =
+    structured && typeof structured.currency === 'string' ? structured.currency.trim() : '';
   const currency =
-    (structured && typeof structured.currency === 'string' && structured.currency.trim()) ||
-    inferCurrency(priceCurrencyText, ctx.marketplace);
+    /^[A-Z]{3}$/.test(rawStructuredCurrency)
+      ? rawStructuredCurrency
+      : inferCurrency(rawStructuredCurrency || priceCurrencyText, ctx.marketplace);
 
   return {
     asin: ctx.asin,
@@ -923,13 +960,28 @@ export function parseBsrEntries(
       ? structured.bsr
       : Array.isArray(structured.bestsellerRanks)
         ? structured.bestsellerRanks
-        : [];
+        : Array.isArray(structured.bestSellersRank)
+          ? structured.bestSellersRank
+          : [];
     for (const item of rawList) {
       if (isPlainObject(item)) {
         const rank = parseNumber(item.rank);
-        const category = typeof item.category === 'string' ? item.category : '';
+        const category =
+          typeof item.category === 'string'
+            ? item.category
+            : typeof item.categoryName === 'string'
+              ? item.categoryName
+              : typeof item.category_name === 'string'
+                ? item.category_name
+                : '';
         if (rank !== null && category) {
           pushEntry(category, rank);
+        }
+      } else if (typeof item === 'string') {
+        const m = item.match(/#([\d,]+)\s+in\s+([^(#\n]{2,80}?)(?=\s*\(See Top|$)/i);
+        if (m) {
+          const rank = parseNumber(m[1]);
+          if (rank !== null) pushEntry(m[2], rank);
         }
       }
     }

@@ -2,7 +2,7 @@
   "name": "shopintel",
   "displayName": "ShopIntel",
   "description": "Local-first, Strict BYOK Amazon and e-commerce product research sidebar and BYOK setup for VS Code and Open VSX IDEs",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "SuberisDiash",
   "license": "MIT",
   "repository": {
@@ -91,8 +91,20 @@
         },
         "shopintel.brightdataZone": {
           "type": "string",
-          "default": "shopintel_unlocker",
-          "description": "Bright Data zone name used when shopintel.provider is 'brightdata'."
+          "default": "",
+          "description": "Optional Bright Data Web Unlocker zone name. Leave blank to use no-card Bright Data Datasets API."
+        },
+        "shopintel.apifyMaxTotalChargeUsd": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Optional Apify per-run max charge guardrail in USD (APIFY_MAX_TOTAL_CHARGE_USD). Leave 0 to omit."
+        },
+        "shopintel.apifyMemoryMb": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Optional Apify Actor memory limit in MB (APIFY_MEMORY_MB). Leave 0 to use Apify default."
         },
         "shopintel.playwrightHeadless": {
           "type": "boolean",

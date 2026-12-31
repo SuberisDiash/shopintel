@@ -8,7 +8,7 @@ import { ShopIntelService } from './service.js';
 import { ShopIntelError } from './types.js';
 
 export const SHOPINTEL_MCP_SERVER_NAME = '@shopintel/mcp-server';
-export const SHOPINTEL_MCP_SERVER_VERSION = '0.1.2';
+export const SHOPINTEL_MCP_SERVER_VERSION = '0.1.3';
 
 export interface McpStdioServerOptions {
   stdin?: Readable;

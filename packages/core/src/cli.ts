@@ -54,14 +54,23 @@ Usage:
   shopintel --version | -v
 
 Environment:
-  SHOPINTEL_MODE                 local (default), custom, or provider
-  SHOPINTEL_PROVIDER             firecrawl, brightdata, or apify (when mode=provider)
-  SHOPINTEL_API_ENDPOINT         Custom relay URL (when mode=custom)
+  1-Env-Var Quick BYOK Setup (auto-detects mode & provider when SHOPINTEL_MODE is unset):
+  BRIGHTDATA_API_KEY / BRIGHTDATA_API_TOKEN  Bright Data BYOK key (no-card Datasets v3 by default)
+  APIFY_API_TOKEN / APIFY_TOKEN              Apify BYOK token (default Actor: junglee~Amazon-crawler)
+  FIRECRAWL_API_KEY                          Firecrawl BYOK API key (v2 rawHtml + markdown)
+
+  Optional Overrides & Guardrails:
+  SHOPINTEL_MODE                 local (default if no keys), custom, or provider
+  SHOPINTEL_PROVIDER             firecrawl, brightdata, or apify (override auto-detection)
+  SHOPINTEL_API_ENDPOINT         Custom relay URL (auto-selects custom mode if SHOPINTEL_MODE unset)
   SHOPINTEL_API_TOKEN            Optional Bearer token for custom relay
-  FIRECRAWL_API_KEY              Firecrawl BYOK API key
-  BRIGHTDATA_API_TOKEN           Bright Data BYOK API token
-  BRIGHTDATA_ZONE                Bright Data zone (default: shopintel_unlocker)
-  APIFY_TOKEN                    Apify BYOK token
+  BRIGHTDATA_ZONE                Optional Web Unlocker zone (leave unset for no-card Datasets v3)
+  BRIGHTDATA_API_MODE            auto (default), datasets, or unlocker
+  BRIGHTDATA_DATASET_ID          Optional Bright Data Datasets v3 dataset ID override
+  APIFY_ACTOR_ID                 Optional Apify Actor override (default: junglee~Amazon-crawler)
+  APIFY_MAX_TOTAL_CHARGE_USD     Optional Apify per-run max charge guardrail in USD
+  APIFY_MEMORY_MB                Optional Apify Actor memory limit in MB
+  SHOPINTEL_TIMEOUT_MS           Request timeout in ms (defaults: 20s local, 45s firecrawl, 60s brightdata/apify)
   SHOPINTEL_PLAYWRIGHT_HEADLESS  true (default) or false
   SHOPINTEL_REQUEST_DELAY_MS     Local inter-request delay in ms (default: 2000)
   SHOPINTEL_DEBUG                Set to 1 to emit MCP stdio diagnostics on stderr
@@ -76,8 +85,8 @@ function buildFallbackSecretConfig(
 ): Partial<ShopIntelConfig> {
   return {
     firecrawlApiKey: env.FIRECRAWL_API_KEY,
-    brightdataApiToken: env.BRIGHTDATA_API_TOKEN,
-    apifyToken: env.APIFY_TOKEN,
+    brightdataApiToken: env.BRIGHTDATA_API_TOKEN || env.BRIGHTDATA_API_KEY,
+    apifyToken: env.APIFY_TOKEN || env.APIFY_API_TOKEN,
     customToken: env.SHOPINTEL_API_TOKEN,
   };
 }
@@ -297,8 +306,27 @@ function formatStatusMarkdown(res: ByokStatusResult): string {
     `- **Playwright Headless:** ${res.playwrightHeadless ? 'Yes' : 'No'}`,
     `- **Request Delay (ms):** ${res.requestDelayMs}`,
   ];
-  if (res.brightdataZone && res.provider === 'brightdata') {
-    lines.push(`- **Bright Data Zone:** ${res.brightdataZone}`);
+  if (res.autoDetected) {
+    lines.push('- **Auto-Detected:** Yes');
+  }
+  if (res.timeoutMs !== undefined) {
+    lines.push(`- **Timeout (ms):** ${res.timeoutMs}`);
+  }
+  if (res.provider === 'brightdata') {
+    if (res.brightdataApiMode) {
+      lines.push(`- **Bright Data API Mode:** ${res.brightdataApiMode}`);
+    }
+    if (res.brightdataZone) {
+      lines.push(`- **Bright Data Zone:** ${res.brightdataZone}`);
+    }
+  }
+  if (res.provider === 'apify') {
+    if (res.apifyMaxTotalChargeUsd !== undefined) {
+      lines.push(`- **Apify Max Charge (USD):** ${res.apifyMaxTotalChargeUsd}`);
+    }
+    if (res.apifyMemoryMb !== undefined) {
+      lines.push(`- **Apify Memory (MB):** ${res.apifyMemoryMb}`);
+    }
   }
   if (res.guidance) {
     lines.push(`- **Guidance:** ${res.guidance}`);

@@ -34,7 +34,9 @@ Verified live Amazon US lookup (`B09XS7JWHH` — *Sony WH-1000XM5*) running in `
 - `shopintel.mode`: `'local' | 'custom' | 'provider'` (default `'local'`)
 - `shopintel.provider`: `'firecrawl' | 'brightdata' | 'apify'` (default `'firecrawl'`)
 - `shopintel.customEndpoint`: Custom endpoint URL (default `''`)
-- `shopintel.brightdataZone`: Bright Data zone name (default `'shopintel_unlocker'`)
+- `shopintel.brightdataZone`: Optional Bright Data Web Unlocker zone name — leave blank to use no-card Bright Data Datasets API (default `''`)
+- `shopintel.apifyMaxTotalChargeUsd`: Optional Apify per-run max charge guardrail in USD (default `0` / disabled)
+- `shopintel.apifyMemoryMb`: Optional Apify Actor memory limit in MB (default `0` / Apify default)
 - `shopintel.playwrightHeadless`: Run Playwright headless (default `true`)
 - `shopintel.requestDelayMs`: Minimum delay between local requests in ms (default `2000`)
 

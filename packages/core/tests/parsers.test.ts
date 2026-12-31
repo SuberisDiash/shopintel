@@ -316,3 +316,57 @@ test('decodeHtmlEntities and parseProductSpecs handle out-of-range numeric entit
   assert.equal(res.title, 'Widget &#99999999; Pro &#x110000;');
   assert.equal(res.brand, 'Brand &#99999999; Co');
 });
+
+test('parsers normalize junglee~Amazon-crawler Apify payloads cleanly', () => {
+  const crawlerPayload = {
+    engineUsed: 'apify' as const,
+    structured: {
+      title: 'Crawler Noise Canceling Earbuds',
+      brand: 'SoundCore',
+      price: { value: 79.99, currency: '$' },
+      listPrice: { value: 99.99, currency: '$' },
+      stars: 4.5,
+      reviewsCount: 4210,
+      breadCrumbs: 'Electronics > Headphones > Earbud Headphones',
+      bestSellersRank: [
+        { category: 'Electronics', rank: 88 },
+        '#4 in Earbud Headphones (See Top 100 in Electronics)',
+      ],
+      inStock: true,
+      inStockText: 'In Stock.',
+      thumbnailImage: 'https://images.example.com/earbuds.jpg',
+      seller: { name: 'Amazon.com' },
+    },
+  };
+
+  const ctx = {
+    asin: 'B0C33XXS56',
+    url: 'https://www.amazon.com/dp/B0C33XXS56',
+    marketplace: 'US',
+    mode: 'provider' as const,
+  };
+
+  const specs = parseProductSpecs(crawlerPayload, ctx);
+  assert.equal(specs.title, 'Crawler Noise Canceling Earbuds');
+  assert.equal(specs.brand, 'SoundCore');
+  assert.equal(specs.fulfillment, 'Amazon');
+  assert.deepEqual(specs.categoryPath, ['Electronics', 'Headphones', 'Earbud Headphones']);
+  assert.equal(specs.specs['Image URL'], 'https://images.example.com/earbuds.jpg');
+
+  const pricing = parseLivePricing(crawlerPayload, ctx);
+  assert.equal(pricing.currency, 'USD');
+  assert.equal(pricing.buyBoxPrice, 79.99);
+  assert.equal(pricing.listPrice, 99.99);
+  assert.equal(pricing.inStock, true);
+  assert.equal(pricing.stockText, 'In Stock.');
+
+  const reviews = parseReviewSentiment(crawlerPayload, ctx);
+  assert.equal(reviews.averageRating, 4.5);
+  assert.equal(reviews.reviewCount, 4210);
+
+  const bsr = parseBsrItemSnapshot(crawlerPayload, ctx);
+  assert.deepEqual(bsr.bsr, [
+    { category: 'Electronics', rank: 88 },
+    { category: 'Earbud Headphones', rank: 4 },
+  ]);
+});

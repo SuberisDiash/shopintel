@@ -30,13 +30,17 @@ export * from './types.js';
 export {
   BYOK_COMPARISON_GUIDE_URL,
   DEFAULT_APIFY_ACTOR_ID,
+  DEFAULT_APIFY_TIMEOUT_MS,
+  DEFAULT_BRIGHTDATA_TIMEOUT_MS,
   DEFAULT_BRIGHTDATA_ZONE,
+  DEFAULT_FIRECRAWL_TIMEOUT_MS,
   DEFAULT_REQUEST_DELAY_MS,
   DEFAULT_TIMEOUT_MS,
   getRedactedStatus,
   loadConfigFromEnv,
   parseConfig,
   redactSecrets,
+  resolveBrightDataApiMode,
   validateCustomEndpointUrl,
 } from './config.js';
 export { resolveTarget } from './adapters/base.js';

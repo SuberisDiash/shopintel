@@ -31,11 +31,11 @@ Paste any of these straight into **Cursor**, **Claude**, **VS Code**, **Windsurf
 
 ## Quick Start
 
-### 1. Configure Your IDE / MCP Client
+### 1. Configure Your IDE / MCP Client (Zero-Key Local or 1-Env-Var BYOK)
 
-All credentials stay strictly local on your machine:
+All credentials stay strictly local on your machine. **New in `v0.1.3`:** to use a BYOK provider, paste **just ONE API key** (`BRIGHTDATA_API_KEY`, `APIFY_API_TOKEN`, or `FIRECRAWL_API_KEY`)—no `SHOPINTEL_MODE` or `SHOPINTEL_PROVIDER` required! Leave `env` empty (or set `"SHOPINTEL_MODE": "local"`) to run in zero-key `$0` local mode.
 
-- **Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
+- **Cursor** (`~/.cursor/mcp.json` or `.cursor/mcp.json`) — 1-env-var BYOK example (uses `${env:VAR}`):
   ```json
   {
     "mcpServers": {
@@ -43,17 +43,17 @@ All credentials stay strictly local on your machine:
         "command": "npx",
         "args": ["-y", "@shopintel/mcp-server"],
         "env": {
-          "SHOPINTEL_MODE": "local",
-          "SHOPINTEL_PLAYWRIGHT_HEADLESS": "true"
+          "BRIGHTDATA_API_KEY": "${env:BRIGHTDATA_API_KEY}"
         }
       }
     }
   }
   ```
+  *(Swap in `"APIFY_API_TOKEN": "${env:APIFY_API_TOKEN}"` or `"FIRECRAWL_API_KEY": "${env:FIRECRAWL_API_KEY}"`, or omit the key for zero-key `local` mode.)*
 - **Claude Code** (`claude mcp add shopintel -- npx -y @shopintel/mcp-server` or `.mcp.json`) & **Claude Desktop** (`claude_desktop_config.json` or `.mcpb` desktop bundle):
-  - **Claude Code `.mcp.json`**: Uses `mcpServers.shopintel` above; reference BYOK shell env vars with `${VAR}` (for example `"FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"`).
+  - **Claude Code `.mcp.json`**: Uses `mcpServers.shopintel` above; reference BYOK shell env vars with `${VAR}` (for example `"BRIGHTDATA_API_KEY": "${BRIGHTDATA_API_KEY}"`, `"APIFY_API_TOKEN": "${APIFY_API_TOKEN}"`, or `"FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"`).
   - **Claude Desktop**: Uses `mcpServers.shopintel` in `claude_desktop_config.json` with a literal key in `env`, or install the `.mcpb` bundle (`integrations/claude-desktop-mcpb`) to store keys via Claude Desktop's `user_config` UI.
-- **VS Code** (`.vscode/mcp.json`):
+- **VS Code** (`.vscode/mcp.json`) — uses `${env:VAR}`:
   ```json
   {
     "servers": {
@@ -62,13 +62,13 @@ All credentials stay strictly local on your machine:
         "command": "npx",
         "args": ["-y", "@shopintel/mcp-server"],
         "env": {
-          "SHOPINTEL_MODE": "local"
+          "FIRECRAWL_API_KEY": "${env:FIRECRAWL_API_KEY}"
         }
       }
     }
   }
   ```
-  For BYOK keys in **Cursor** or **VS Code**, reference shell environment variables with `${env:VAR}` (for example `"FIRECRAWL_API_KEY": "${env:FIRECRAWL_API_KEY}"`).
+  For zero-key local mode in **Cursor** or **VS Code**, leave `env` empty or set `"SHOPINTEL_MODE": "local"` (always overrides any BYOK keys present in your shell).
 - **Windsurf, Cline / Roo Code, Zed, JetBrains AI Assistant & Orca**:
   - **Windsurf (`~/.codeium/windsurf/mcp_config.json`) & Cline / Roo Code (`cline_mcp_settings.json`)**: Use the same `mcpServers.shopintel` block as Cursor above.
   - **Zed (`settings.json` → `context_servers`)**:
@@ -84,16 +84,16 @@ All credentials stay strictly local on your machine:
   - **JetBrains AI Assistant**: *Settings → Tools → AI Assistant → Model Context Protocol (MCP)* → Add stdio server with command `npx -y @shopintel/mcp-server`.
   - **Orca / CLI Agents**: Register stdio MCP command `npx -y @shopintel/mcp-server` (e.g., `orca bot tools add "npx -y @shopintel/mcp-server"` or `codex mcp add shopintel -- npx -y @shopintel/mcp-server`).
 
-### 2. Scaling Beyond Local Mode (Strict BYOK)
+### 2. Scaling Beyond Local Mode (Strict BYOK — 1-Key Auto-Detection)
 
 ShopIntel enforces a **Strict BYOK** (Bring Your Own Key) architecture with zero popups and zero telemetry:
 
-1. **Local Playwright / `fetch` Fallback (`SHOPINTEL_MODE=local`)**: Runs locally with zero paid API keys. Ideal for single-ASIN lookups, prototyping, and offline-credential setups. Increase `SHOPINTEL_REQUEST_DELAY_MS` (default `2000`) for gentler local pacing.
-2. **Custom Endpoint (`SHOPINTEL_MODE=custom`)**: Point `SHOPINTEL_API_ENDPOINT` to your own scraping proxy, internal API gateway, or self-hosted relay.
-3. **Managed BYOK Providers (`SHOPINTEL_MODE=provider`)**: When local mode hits Amazon CAPTCHAs/rate limits or you need higher multi-ASIN batch throughput, bring your own API key from any supported provider:
-   - [Firecrawl](https://go.shopintel.dev/firecrawl) (`FIRECRAWL_API_KEY`) — LLM-ready Markdown & structured extraction
-   - [Bright Data](https://go.shopintel.dev/brightdata) (`BRIGHTDATA_API_TOKEN`, `BRIGHTDATA_ZONE`) — residential proxies, Web Unlocker & Amazon datasets
-   - [Apify](https://go.shopintel.dev/apify) (`APIFY_TOKEN`) — modular Amazon product, review, and BSR Actors
+1. **Local Playwright / `fetch` Fallback (`SHOPINTEL_MODE=local`, default when no keys set)**: Runs locally with zero paid API keys. Ideal for single-ASIN lookups, prototyping, and offline-credential setups. Increase `SHOPINTEL_REQUEST_DELAY_MS` (default `2000`) for gentler local pacing. Setting `SHOPINTEL_MODE=local` explicitly always keeps local mode active even if BYOK keys exist in your shell.
+2. **Custom Endpoint (`SHOPINTEL_API_ENDPOINT`)**: Set `SHOPINTEL_API_ENDPOINT` to auto-enable `custom` mode and route requests through your own scraping proxy, internal API gateway, or self-hosted relay.
+3. **Managed BYOK Providers (auto-detected from a single API key)**: When local mode hits Amazon CAPTCHAs/rate limits or you need higher multi-ASIN batch throughput, paste **just ONE key** (if multiple keys are present, priority is `brightdata` > `apify` > `firecrawl`, overrideable via `SHOPINTEL_PROVIDER`):
+   - [Bright Data](https://go.shopintel.dev/brightdata) (`BRIGHTDATA_API_KEY` or `BRIGHTDATA_API_TOKEN`) — works out of the box with no-card **Datasets v3** (5,000 free monthly credits, no `BRIGHTDATA_ZONE` required); set optional `BRIGHTDATA_ZONE` only if you want Web Unlocker
+   - [Apify](https://go.shopintel.dev/apify) (`APIFY_API_TOKEN` or `APIFY_TOKEN`) — defaults to `junglee~Amazon-crawler` with optional cost/memory guardrails (`APIFY_MAX_TOTAL_CHARGE_USD`, `APIFY_MEMORY_MB`)
+   - [Firecrawl](https://go.shopintel.dev/firecrawl) (`FIRECRAWL_API_KEY`) — Firecrawl v2 `rawHtml` + `markdown` extraction preserving full Amazon BSR tables
    - [Railway (Optional Custom Endpoint Hosting)](https://go.shopintel.dev/railway) — optional cloud hosting for self-hosted `SHOPINTEL_API_ENDPOINT` relays
 
 > **Need help picking a provider?** Read the side-by-side comparison & setup guide: **[Firecrawl vs. Bright Data vs. Apify for Amazon Research](https://shopintel.dev/guides/firecrawl-vs-bright-data-vs-apify-amazon)**.
